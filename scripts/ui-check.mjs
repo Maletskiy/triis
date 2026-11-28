@@ -1053,6 +1053,25 @@ const metrics = (page) =>
   else if (pdsMax > 36_000) fail(`софинансирование больше потолка: ${pdsMax}`);
   else ok(`софинансирование в потолке: максимум ${pdsMax} ₽ в год`);
 
+  // порядок: все параметры ПДС выше, «ИИС-3 рядом» — последним
+  const pdsOrder = await page.evaluate(() => {
+    const cross = document.querySelector(".pds__cross");
+    const toggles = document.querySelector(".pds__toggles");
+    const payout = [...document.querySelectorAll(".param__label")].find((el) =>
+      el.textContent.includes("Вариант выплаты"),
+    );
+    if (!cross || !toggles || !payout) return null;
+    const crossTop = cross.getBoundingClientRect().top;
+    return {
+      payoutBeforeCross: payout.getBoundingClientRect().top < crossTop,
+      togglesBeforeCross: toggles.getBoundingClientRect().top < crossTop,
+      crossLast: crossTop > toggles.getBoundingClientRect().bottom - 1,
+    };
+  });
+  if (!pdsOrder?.payoutBeforeCross || !pdsOrder?.togglesBeforeCross || !pdsOrder?.crossLast) {
+    fail(`порядок блоков ПДС: ${JSON.stringify(pdsOrder)}`);
+  } else ok("ПДС: параметры и тумблеры выше блока «ИИС-3 рядом»");
+
   // блок «ИИС-3 рядом»: отдельная сущность, связанная только лимитом вычета
   const pdsCross = await page.evaluate(() => {
     const block = document.querySelector(".pds__cross");

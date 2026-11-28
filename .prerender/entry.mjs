@@ -2621,7 +2621,7 @@ function App({ initialTab = "params" } = {}) {
   }, []);
   const shareUrl = () => window.location.origin + window.location.pathname + writeState(state);
   const updatedLabel = useMemo4(() => {
-    const stamp = /* @__PURE__ */ new Date("2026-11-28T20:43:48.163Z");
+    const stamp = /* @__PURE__ */ new Date("2026-11-28T20:55:03.906Z");
     const date = new Intl.DateTimeFormat("ru-RU", {
       timeZone: "Europe/Moscow",
       day: "numeric",
@@ -3466,7 +3466,7 @@ function Pds({ initialTab = "params" }) {
   }, [toast]);
   const result = useMemo5(() => simulatePds(scenario), [scenario]);
   const updatedLabel = useMemo5(() => {
-    const stamp = /* @__PURE__ */ new Date("2026-11-28T20:43:48.163Z");
+    const stamp = /* @__PURE__ */ new Date("2026-11-28T20:55:03.906Z");
     const date = new Intl.DateTimeFormat("ru-RU", {
       timeZone: "Europe/Moscow",
       day: "numeric",
@@ -3734,54 +3734,6 @@ function Pds({ initialTab = "params" }) {
                       }
                     )
                   ] }),
-                  /* @__PURE__ */ jsxs13("div", { className: "pds__cross", children: [
-                    /* @__PURE__ */ jsxs13("div", { className: "pds__cross-head", children: [
-                      /* @__PURE__ */ jsx14("span", { className: "pds__cross-title", children: "\u0418\u0418\u0421-3 \u0440\u044F\u0434\u043E\u043C" }),
-                      /* @__PURE__ */ jsx14("span", { className: "pds__cross-note", children: "\u0434\u0440\u0443\u0433\u043E\u0439 \u0441\u0447\u0451\u0442, \u043D\u0430\xA0\u0440\u0430\u0441\u0447\u0451\u0442 \u041F\u0414\u0421 \u043D\u0435\xA0\u0432\u043B\u0438\u044F\u0435\u0442\xA0\u2014 \u043A\u0440\u043E\u043C\u0435 \u043E\u0434\u043D\u043E\u0433\u043E: \u0432\u044B\u0447\u0435\u0442 \u0434\u0435\u043B\u0438\u0442 \u043E\u0431\u0449\u0438\u0439 \u043B\u0438\u043C\u0438\u0442 400 000\u202F\u20BD \u0432\xA0\u0433\u043E\u0434" })
-                    ] }),
-                    /* @__PURE__ */ jsx14(
-                      Param2,
-                      {
-                        label: "\u0412\u0437\u043D\u043E\u0441\u044B \u043D\u0430\xA0\u0418\u0418\u0421-3 \u0432\xA0\u0433\u043E\u0434",
-                        hint: scenario.iis3Contribution > 0 ? `\u043D\u0430\xA0\u041F\u0414\u0421 \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F ${rub(result.deductionRoom)} \u043B\u0438\u043C\u0438\u0442\u0430 \u0432\u044B\u0447\u0435\u0442\u0430` : "\u0435\u0441\u043B\u0438 \u0432\u043D\u043E\u0441\u0438\u0442\u0435 \u0438\xA0\u0442\u0443\u0434\u0430, \u0447\u0430\u0441\u0442\u044C \u043B\u0438\u043C\u0438\u0442\u0430 \u0432\u044B\u0447\u0435\u0442\u0430 \u0443\u0439\u0434\u0451\u0442 \u043D\u0430\xA0\u0418\u0418\u0421-3",
-                        value: scenario.iis3Contribution,
-                        min: 0,
-                        max: 4e5,
-                        step: 1e4,
-                        suffix: "\u20BD",
-                        onChange: (value) => patch({ iis3Contribution: value })
-                      }
-                    ),
-                    /* @__PURE__ */ jsxs13("div", { className: "pds__split", children: [
-                      /* @__PURE__ */ jsxs13("span", { children: [
-                        "\u041F\u0414\u0421 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E \u2014 ",
-                        rub(result.deductionRoom)
-                      ] }),
-                      /* @__PURE__ */ jsxs13("span", { children: [
-                        "\u0418\u0418\u0421-3 \u2014 ",
-                        rub(scenario.iis3Contribution)
-                      ] }),
-                      /* @__PURE__ */ jsxs13("span", { className: "pds__split-total", children: [
-                        "\u043B\u0438\u043C\u0438\u0442 ",
-                        rub(4e5),
-                        " \u0432 \u0433\u043E\u0434"
-                      ] })
-                    ] }),
-                    /* @__PURE__ */ jsxs13("div", { className: "pds__cross-result", children: [
-                      /* @__PURE__ */ jsxs13("span", { className: "pds__cross-line", children: [
-                        "\u0415\u0441\u043B\u0438 \u0432\u043D\u043E\u0441\u0438\u0442\u044C \u0441\u0442\u043E\u043B\u044C\u043A\u043E \u0436\u0435 \u043D\u0430 \u0418\u0418\u0421-3 \u2014 \u0432\u044B\u0447\u0435\u0442 ",
-                        rub(iis.refunds),
-                        ", \u043D\u0430 \u0440\u0443\u043A\u0438",
-                        " ",
-                        rub(iis.net),
-                        " \u0437\u0430 ",
-                        scenario.holdingYears,
-                        " ",
-                        yearsWord(scenario.holdingYears)
-                      ] }),
-                      /* @__PURE__ */ jsx14("a", { className: "pds__cross-link", href: iis3Link, children: "\u041F\u043E\u0441\u0447\u0438\u0442\u0430\u0442\u044C \u043D\u0430\xA0\u0418\u0418\u0421-3 \u2192" })
-                    ] })
-                  ] }),
                   /* @__PURE__ */ jsxs13("div", { className: "param", children: [
                     /* @__PURE__ */ jsx14("span", { className: "param__label", children: "\u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0432\u044B\u043F\u043B\u0430\u0442\u044B" }),
                     /* @__PURE__ */ jsx14(
@@ -3849,6 +3801,54 @@ function Pds({ initialTab = "params" }) {
                         label: "\u0414\u043E\u0433\u043E\u0432\u043E\u0440\u043E\u0432 \u041F\u0414\u0421 \u043D\u0435\xA0\u0431\u043E\u043B\u044C\u0448\u0435 \u0442\u0440\u0451\u0445"
                       }
                     )
+                  ] }),
+                  /* @__PURE__ */ jsxs13("div", { className: "pds__cross", children: [
+                    /* @__PURE__ */ jsxs13("div", { className: "pds__cross-head", children: [
+                      /* @__PURE__ */ jsx14("span", { className: "pds__cross-title", children: "\u0418\u0418\u0421-3 \u0440\u044F\u0434\u043E\u043C" }),
+                      /* @__PURE__ */ jsx14("span", { className: "pds__cross-note", children: "\u0434\u0440\u0443\u0433\u043E\u0439 \u0441\u0447\u0451\u0442, \u043D\u0430\xA0\u0440\u0430\u0441\u0447\u0451\u0442 \u041F\u0414\u0421 \u043D\u0435\xA0\u0432\u043B\u0438\u044F\u0435\u0442\xA0\u2014 \u043A\u0440\u043E\u043C\u0435 \u043E\u0434\u043D\u043E\u0433\u043E: \u0432\u044B\u0447\u0435\u0442 \u0434\u0435\u043B\u0438\u0442 \u043E\u0431\u0449\u0438\u0439 \u043B\u0438\u043C\u0438\u0442 400 000\u202F\u20BD \u0432\xA0\u0433\u043E\u0434" })
+                    ] }),
+                    /* @__PURE__ */ jsx14(
+                      Param2,
+                      {
+                        label: "\u0412\u0437\u043D\u043E\u0441\u044B \u043D\u0430\xA0\u0418\u0418\u0421-3 \u0432\xA0\u0433\u043E\u0434",
+                        hint: scenario.iis3Contribution > 0 ? `\u043D\u0430\xA0\u041F\u0414\u0421 \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F ${rub(result.deductionRoom)} \u043B\u0438\u043C\u0438\u0442\u0430 \u0432\u044B\u0447\u0435\u0442\u0430` : "\u0435\u0441\u043B\u0438 \u0432\u043D\u043E\u0441\u0438\u0442\u0435 \u0438\xA0\u0442\u0443\u0434\u0430, \u0447\u0430\u0441\u0442\u044C \u043B\u0438\u043C\u0438\u0442\u0430 \u0432\u044B\u0447\u0435\u0442\u0430 \u0443\u0439\u0434\u0451\u0442 \u043D\u0430\xA0\u0418\u0418\u0421-3",
+                        value: scenario.iis3Contribution,
+                        min: 0,
+                        max: 4e5,
+                        step: 1e4,
+                        suffix: "\u20BD",
+                        onChange: (value) => patch({ iis3Contribution: value })
+                      }
+                    ),
+                    /* @__PURE__ */ jsxs13("div", { className: "pds__split", children: [
+                      /* @__PURE__ */ jsxs13("span", { children: [
+                        "\u041F\u0414\u0421 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E \u2014 ",
+                        rub(result.deductionRoom)
+                      ] }),
+                      /* @__PURE__ */ jsxs13("span", { children: [
+                        "\u0418\u0418\u0421-3 \u2014 ",
+                        rub(scenario.iis3Contribution)
+                      ] }),
+                      /* @__PURE__ */ jsxs13("span", { className: "pds__split-total", children: [
+                        "\u043B\u0438\u043C\u0438\u0442 ",
+                        rub(4e5),
+                        " \u0432 \u0433\u043E\u0434"
+                      ] })
+                    ] }),
+                    /* @__PURE__ */ jsxs13("div", { className: "pds__cross-result", children: [
+                      /* @__PURE__ */ jsxs13("span", { className: "pds__cross-line", children: [
+                        "\u0415\u0441\u043B\u0438 \u0432\u043D\u043E\u0441\u0438\u0442\u044C \u0441\u0442\u043E\u043B\u044C\u043A\u043E \u0436\u0435 \u043D\u0430 \u0418\u0418\u0421-3 \u2014 \u0432\u044B\u0447\u0435\u0442 ",
+                        rub(iis.refunds),
+                        ", \u043D\u0430 \u0440\u0443\u043A\u0438",
+                        " ",
+                        rub(iis.net),
+                        " \u0437\u0430 ",
+                        scenario.holdingYears,
+                        " ",
+                        yearsWord(scenario.holdingYears)
+                      ] }),
+                      /* @__PURE__ */ jsx14("a", { className: "pds__cross-link", href: iis3Link, children: "\u041F\u043E\u0441\u0447\u0438\u0442\u0430\u0442\u044C \u043D\u0430\xA0\u0418\u0418\u0421-3 \u2192" })
+                    ] })
                   ] })
                 ]
               }

@@ -492,45 +492,6 @@ export default function Pds({ initialTab = "params" }: { initialTab?: Tab }) {
                       />
                     </div>
 
-                    <div className="pds__cross">
-                      <div className="pds__cross-head">
-                        <span className="pds__cross-title">ИИС-3 рядом</span>
-                        <span className="pds__cross-note">
-                          другой счёт, на расчёт ПДС не влияет — кроме одного: вычет делит
-                          общий лимит 400 000 ₽ в год
-                        </span>
-                      </div>
-                      <Param
-                        label="Взносы на ИИС-3 в год"
-                        hint={
-                          scenario.iis3Contribution > 0
-                            ? `на ПДС остаётся ${rub(result.deductionRoom)} лимита вычета`
-                            : "если вносите и туда, часть лимита вычета уйдёт на ИИС-3"
-                        }
-                        value={scenario.iis3Contribution}
-                        min={0}
-                        max={400_000}
-                        step={10_000}
-                        suffix="₽"
-                        onChange={(value) => patch({ iis3Contribution: value })}
-                      />
-                      <div className="pds__split">
-                        <span>ПДС доступно — {rub(result.deductionRoom)}</span>
-                        <span>ИИС-3 — {rub(scenario.iis3Contribution)}</span>
-                        <span className="pds__split-total">лимит {rub(400_000)} в год</span>
-                      </div>
-                      <div className="pds__cross-result">
-                        <span className="pds__cross-line">
-                          Если вносить столько же на ИИС-3 — вычет {rub(iis.refunds)}, на руки{" "}
-                          {rub(iis.net)} за {scenario.holdingYears}{" "}
-                          {yearsWord(scenario.holdingYears)}
-                        </span>
-                        <a className="pds__cross-link" href={iis3Link}>
-                          Посчитать на ИИС-3 →
-                        </a>
-                      </div>
-                    </div>
-
                     <div className="param">
                       <span className="param__label">Вариант выплаты</span>
                       <Segmented
@@ -590,6 +551,45 @@ export default function Pds({ initialTab = "params" }: { initialTab?: Tab }) {
                         label="Договоров ПДС не больше трёх"
                       />
                     </div>
+                    <div className="pds__cross">
+                      <div className="pds__cross-head">
+                        <span className="pds__cross-title">ИИС-3 рядом</span>
+                        <span className="pds__cross-note">
+                          другой счёт, на расчёт ПДС не влияет — кроме одного: вычет делит
+                          общий лимит 400 000 ₽ в год
+                        </span>
+                      </div>
+                      <Param
+                        label="Взносы на ИИС-3 в год"
+                        hint={
+                          scenario.iis3Contribution > 0
+                            ? `на ПДС остаётся ${rub(result.deductionRoom)} лимита вычета`
+                            : "если вносите и туда, часть лимита вычета уйдёт на ИИС-3"
+                        }
+                        value={scenario.iis3Contribution}
+                        min={0}
+                        max={400_000}
+                        step={10_000}
+                        suffix="₽"
+                        onChange={(value) => patch({ iis3Contribution: value })}
+                      />
+                      <div className="pds__split">
+                        <span>ПДС доступно — {rub(result.deductionRoom)}</span>
+                        <span>ИИС-3 — {rub(scenario.iis3Contribution)}</span>
+                        <span className="pds__split-total">лимит {rub(400_000)} в год</span>
+                      </div>
+                      <div className="pds__cross-result">
+                        <span className="pds__cross-line">
+                          Если вносить столько же на ИИС-3 — вычет {rub(iis.refunds)}, на руки{" "}
+                          {rub(iis.net)} за {scenario.holdingYears}{" "}
+                          {yearsWord(scenario.holdingYears)}
+                        </span>
+                        <a className="pds__cross-link" href={iis3Link}>
+                          Посчитать на ИИС-3 →
+                        </a>
+                      </div>
+                    </div>
+
                   </Section>
                 ) : null}
 
