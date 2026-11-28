@@ -1085,6 +1085,19 @@ const metrics = (page) =>
     fail(`ИИС-3 не сократил лимит вычета: ${JSON.stringify(pdsCrossEffect)}`);
   } else ok(`ПДС: 250 000 на ИИС-3 → доступно ${pdsCrossEffect.split.match(/ПДС доступно — ([\d\s\u00A0]+)/)?.[1] ?? "?"} лимита`);
 
+  // переход на ИИС-3 с теми же деньгами
+  const iisJump = await page.evaluate(() => {
+    const link = document.querySelector(".pds__cross-link");
+    return {
+      href: link?.getAttribute("href"),
+      text: link?.textContent?.trim(),
+      line: document.querySelector(".pds__cross-line")?.textContent?.replace(/[\u00A0\u202F]/g, " ").trim(),
+    };
+  });
+  if (!iisJump.href?.startsWith("/#c=") || !iisJump.line?.includes("на ИИС-3")) {
+    fail(`ссылка на ИИС-3: ${JSON.stringify(iisJump)}`);
+  } else ok(`переход на ИИС-3: ${iisJump.href.slice(0, 26)}…`);
+
   // закрепление итога зависит от высоты экрана
   await page.setViewport({ width: 1440, height: 700, deviceScaleFactor: 1 });
   await new Promise((r) => setTimeout(r, 400));

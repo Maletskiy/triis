@@ -3278,3 +3278,33 @@ a {
 .pds__layout .layout__aside[data-static="1"] {
   position: static;
 }
+
+/* В блоке «ИИС-3 рядом»: что даст ИИС-3 и переход на его калькулятор */
+.pds__cross-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--primary-10);
+}
+
+.pds__cross-line {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--primary-60);
+}
+
+.pds__cross-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--primary);
+  text-decoration: none;
+  border-bottom: 1px solid var(--primary-20);
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.pds__cross-link:hover {
+  border-color: var(--primary);
+}

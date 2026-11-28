@@ -2639,7 +2639,7 @@ function App() {
   }, []);
   const shareUrl = () => window.location.origin + window.location.pathname + writeState(state);
   const updatedLabel = useMemo4(() => {
-    const stamp = /* @__PURE__ */ new Date("2026-11-28T15:52:25.924Z");
+    const stamp = /* @__PURE__ */ new Date("2026-11-28T15:58:14.185Z");
     const date = new Intl.DateTimeFormat("ru-RU", {
       timeZone: "Europe/Moscow",
       day: "numeric",
@@ -3492,7 +3492,7 @@ function Pds({ initialTab = "params" }) {
   }, [toast]);
   const result = useMemo5(() => simulatePds(scenario), [scenario]);
   const updatedLabel = useMemo5(() => {
-    const stamp = /* @__PURE__ */ new Date("2026-11-28T15:52:25.924Z");
+    const stamp = /* @__PURE__ */ new Date("2026-11-28T15:58:14.185Z");
     const date = new Intl.DateTimeFormat("ru-RU", {
       timeZone: "Europe/Moscow",
       day: "numeric",
@@ -3525,6 +3525,19 @@ function Pds({ initialTab = "params" }) {
       manualRate: null
     };
     return simulate("iis3", base);
+  }, [scenario]);
+  const iis3Link = useMemo5(() => {
+    const params = new URLSearchParams({
+      c: String(Math.round(scenario.iis3Contribution || scenario.annualContribution)),
+      cm: "uniform",
+      y: String(scenario.holdingYears),
+      r: String(scenario.returnPct),
+      i: String(scenario.inflationPct),
+      d: String(Math.round(scenario.monthlyIncome * 12)),
+      rr: scenario.reinvestRefunds ? "1" : "0",
+      a: "iis3"
+    });
+    return `/#${params.toString()}`;
   }, [scenario]);
   const rate = cofinancingRate(scenario.monthlyIncome);
   const warnings = [];
@@ -3779,6 +3792,20 @@ function Pds({ initialTab = "params" }) {
                         rub(4e5),
                         " \u0432 \u0433\u043E\u0434"
                       ] })
+                    ] }),
+                    /* @__PURE__ */ jsxs14("div", { className: "pds__cross-result", children: [
+                      /* @__PURE__ */ jsxs14("span", { className: "pds__cross-line", children: [
+                        "\u0415\u0441\u043B\u0438 \u0432\u043D\u043E\u0441\u0438\u0442\u044C \u0441\u0442\u043E\u043B\u044C\u043A\u043E \u0436\u0435 \u043D\u0430 \u0418\u0418\u0421-3 \u2014 \u0432\u044B\u0447\u0435\u0442 ",
+                        rub(iis.refunds),
+                        ", \u043D\u0430 \u0440\u0443\u043A\u0438",
+                        " ",
+                        rub(iis.net),
+                        " \u0437\u0430 ",
+                        scenario.holdingYears,
+                        " ",
+                        yearsWord(scenario.holdingYears)
+                      ] }),
+                      /* @__PURE__ */ jsx15("a", { className: "pds__cross-link", href: iis3Link, children: "\u041F\u043E\u0441\u0447\u0438\u0442\u0430\u0442\u044C \u043D\u0430 \u0418\u0418\u0421-3 \u2192" })
                     ] })
                   ] }),
                   /* @__PURE__ */ jsxs14("div", { className: "param", children: [

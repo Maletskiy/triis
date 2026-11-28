@@ -252,6 +252,22 @@ export default function Pds({ initialTab = "params" }: { initialTab?: Tab }) {
     return simulate("iis3", base);
   }, [scenario]);
 
+  // Переход на калькулятор ИИС-3 с теми же деньгами: взнос, срок, доходность,
+  // инфляция и доход переносятся, чтобы сравнение было честным.
+  const iis3Link = useMemo(() => {
+    const params = new URLSearchParams({
+      c: String(Math.round(scenario.iis3Contribution || scenario.annualContribution)),
+      cm: "uniform",
+      y: String(scenario.holdingYears),
+      r: String(scenario.returnPct),
+      i: String(scenario.inflationPct),
+      d: String(Math.round(scenario.monthlyIncome * 12)),
+      rr: scenario.reinvestRefunds ? "1" : "0",
+      a: "iis3",
+    });
+    return `/#${params.toString()}`;
+  }, [scenario]);
+
   const rate = cofinancingRate(scenario.monthlyIncome);
   const warnings: string[] = [];
 
@@ -502,6 +518,16 @@ export default function Pds({ initialTab = "params" }: { initialTab?: Tab }) {
                         <span>ПДС доступно — {rub(result.deductionRoom)}</span>
                         <span>ИИС-3 — {rub(scenario.iis3Contribution)}</span>
                         <span className="pds__split-total">лимит {rub(400_000)} в год</span>
+                      </div>
+                      <div className="pds__cross-result">
+                        <span className="pds__cross-line">
+                          Если вносить столько же на ИИС-3 — вычет {rub(iis.refunds)}, на руки{" "}
+                          {rub(iis.net)} за {scenario.holdingYears}{" "}
+                          {yearsWord(scenario.holdingYears)}
+                        </span>
+                        <a className="pds__cross-link" href={iis3Link}>
+                          Посчитать на ИИС-3 →
+                        </a>
                       </div>
                     </div>
 
