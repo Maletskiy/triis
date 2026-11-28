@@ -1046,6 +1046,58 @@ const metrics = (page) =>
   else if (pdsMax > 36_000) fail(`софинансирование больше потолка: ${pdsMax}`);
   else ok(`софинансирование в потолке: максимум ${pdsMax} ₽ в год`);
 
+  // блок «ИИС-3 рядом»: отдельная сущность, связанная только лимитом вычета
+  const pdsCross = await page.evaluate(() => {
+    const block = document.querySelector(".pds__cross");
+    if (!block) return null;
+    const input = block.querySelector(".param__input");
+    return {
+      title: block.querySelector(".pds__cross-title")?.textContent?.trim(),
+      note: block.querySelector(".pds__cross-note")?.textContent?.trim() ?? "",
+      value: input?.value,
+      split: block.querySelector(".pds__split")?.textContent?.replace(/[\u00A0\u202F]/g, " ").trim(),
+    };
+  });
+  if (!pdsCross || pdsCross.title !== "ИИС-3 рядом" || !pdsCross.note.includes("общий лимит")) {
+    fail(`блок «ИИС-3 рядом»: ${JSON.stringify(pdsCross)}`);
+  } else ok(`ПДС: блок «ИИС-3 рядом» — ${pdsCross.split}`);
+
+  // связь одна: ввод на ИИС-3 уменьшает лимит вычета ПДС
+  const pdsCrossEffect = await page.evaluate(() => {
+    const block = document.querySelector(".pds__cross");
+    const input = block.querySelector(".param__input");
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+    setter.call(input, "250000");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    return new Promise((resolve) =>
+      setTimeout(() => {
+        const refundCell = [...document.querySelectorAll(".stat")].find((el) =>
+          el.querySelector("dt")?.textContent.includes("Вычет"),
+        );
+        resolve({
+          split: block.querySelector(".pds__split")?.textContent?.replace(/[\u00A0\u202F]/g, " ").trim(),
+          refund: refundCell?.querySelector("dd")?.getAttribute("aria-label") ?? refundCell?.querySelector("dd")?.textContent,
+        });
+      }, 400),
+    );
+  });
+  if (!pdsCrossEffect.split?.includes("150 000")) {
+    fail(`ИИС-3 не сократил лимит вычета: ${JSON.stringify(pdsCrossEffect)}`);
+  } else ok(`ПДС: 250 000 на ИИС-3 → доступно ${pdsCrossEffect.split.match(/ПДС доступно — ([\d\s\u00A0]+)/)?.[1] ?? "?"} лимита`);
+
+  // закрепление итога зависит от высоты экрана
+  await page.setViewport({ width: 1440, height: 700, deviceScaleFactor: 1 });
+  await new Promise((r) => setTimeout(r, 400));
+  const asideLow = await page.evaluate(() => ({
+    position: getComputedStyle(document.querySelector(".layout__aside")).position,
+    height: Math.round(document.querySelector(".summary").getBoundingClientRect().height),
+  }));
+  if (asideLow.position !== "static") {
+    fail(`на низком экране итог закреплён и его низ недоступен: ${JSON.stringify(asideLow)}`);
+  } else ok(`итог ${asideLow.height} px: на экране 700 высота не влезает, закрепление снято`);
+  await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
+  await new Promise((r) => setTimeout(r, 400));
+
   const pdsHeadGap = await page.evaluate(() => {
     const head = document.querySelector(".page-head");
     const tabs = document.querySelector(".tabs");

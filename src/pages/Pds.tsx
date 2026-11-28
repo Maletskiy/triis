@@ -168,6 +168,8 @@ export default function Pds({ initialTab = "params" }: { initialTab?: Tab }) {
   const [tab, setTab] = useState<Tab>(initialTab);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const tabsRef = useRef<HTMLDivElement | null>(null);
+  const asideRef = useRef<HTMLElement | null>(null);
+  const [asideStatic, setAsideStatic] = useState(false);
   const thumb = useSlidingThumb(tabsRef, ".segmented__item.is-active", [tab]);
 
   const patch = (next: Partial<PdsScenario>) =>
@@ -185,6 +187,25 @@ export default function Pds({ initialTab = "params" }: { initialTab?: Tab }) {
       window.history.replaceState(null, "", window.location.pathname);
     }
   }, [scenario]);
+
+  // Закрепляем итог, только если он целиком влезает в экран: иначе низ
+  // карточки недоступен — sticky-элемент не прокручивается внутри себя.
+  useEffect(() => {
+    const node = asideRef.current;
+    if (!node) return;
+    const measure = () => {
+      const fits = node.getBoundingClientRect().height <= window.innerHeight - 32;
+      setAsideStatic(!fits);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
@@ -455,16 +476,34 @@ export default function Pds({ initialTab = "params" }: { initialTab?: Tab }) {
                       />
                     </div>
 
-                    <Param
-                      label="Взносы на ИИС-3 в год"
-                      hint="лимит вычета 400 000 ₽ общий с ИИС-3 и НПО"
-                      value={scenario.iis3Contribution}
-                      min={0}
-                      max={400_000}
-                      step={10_000}
-                      suffix="₽"
-                      onChange={(value) => patch({ iis3Contribution: value })}
-                    />
+                    <div className="pds__cross">
+                      <div className="pds__cross-head">
+                        <span className="pds__cross-title">ИИС-3 рядом</span>
+                        <span className="pds__cross-note">
+                          другой счёт, на расчёт ПДС не влияет — кроме одного: вычет делит
+                          общий лимит 400 000 ₽ в год
+                        </span>
+                      </div>
+                      <Param
+                        label="Взносы на ИИС-3 в год"
+                        hint={
+                          scenario.iis3Contribution > 0
+                            ? `на ПДС остаётся ${rub(result.deductionRoom)} лимита вычета`
+                            : "если вносите и туда, часть лимита вычета уйдёт на ИИС-3"
+                        }
+                        value={scenario.iis3Contribution}
+                        min={0}
+                        max={400_000}
+                        step={10_000}
+                        suffix="₽"
+                        onChange={(value) => patch({ iis3Contribution: value })}
+                      />
+                      <div className="pds__split">
+                        <span>ПДС доступно — {rub(result.deductionRoom)}</span>
+                        <span>ИИС-3 — {rub(scenario.iis3Contribution)}</span>
+                        <span className="pds__split-total">лимит {rub(400_000)} в год</span>
+                      </div>
+                    </div>
 
                     <div className="param">
                       <span className="param__label">Вариант выплаты</span>
@@ -868,7 +907,7 @@ export default function Pds({ initialTab = "params" }: { initialTab?: Tab }) {
             </AnimatedHeight>
           </div>
 
-          <aside className="layout__aside">
+          <aside className="layout__aside" ref={asideRef} data-static={asideStatic ? "1" : "0"}>
             <div className="summary">
               <div className="summary__hero">
                 <span className="summary__hero-label">На счёте к выплатам</span>
@@ -929,22 +968,6 @@ export default function Pds({ initialTab = "params" }: { initialTab?: Tab }) {
                   <span className="callout__text">{text}</span>
                 </div>
               ))}
-
-              <ul className="pds__facts">
-                <li>Гарантия АСВ — 2,8 млн ₽, плюс софинансирование и переведённые накопления</li>
-                <li>Наследуется правопреемникам, кроме случая пожизненных выплат</li>
-                <li>Личные взносы можно забрать раньше, но софинансирование останется на счёте</li>
-              </ul>
-
-              <div className="callout callout--info pds__compare">
-                <span className="callout__title">Тот же взнос в ИИС-3 — {rub(iis.net)}</span>
-                <span className="callout__text">
-                  {payoutBigger
-                    ? `ПДС даёт на ${rub(result.net - iis.net)} больше`
-                    : `ПДС даёт на ${rub(iis.net - result.net)} меньше`}{" "}
-                  — но деньги заперты до {PDS_RULES.payoutYears} лет
-                </span>
-              </div>
 
               <div className="actions">
                 <CopyButton
