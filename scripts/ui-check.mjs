@@ -1086,6 +1086,7 @@ const metrics = (page) =>
     return {
       border: style.borderTopWidth,
       gap: style.gap,
+      marginTop: style.marginTop,
       margins: items.map((el) => getComputedStyle(el).marginTop),
       gaps,
     };
@@ -1094,6 +1095,7 @@ const metrics = (page) =>
     !pdsToggleGroup ||
     pdsToggleGroup.border !== "0px" ||
     pdsToggleGroup.gap !== "16px" ||
+    pdsToggleGroup.marginTop !== "0px" ||
     pdsToggleGroup.margins.some((m) => m !== "0px") ||
     pdsToggleGroup.gaps.some((g) => g !== 16)
   ) {
