@@ -2593,7 +2593,7 @@ function App() {
   }, []);
   const shareUrl = () => window.location.origin + window.location.pathname + writeState(state);
   const updatedLabel = useMemo4(() => {
-    const stamp = /* @__PURE__ */ new Date("2026-11-28T14:29:01.560Z");
+    const stamp = /* @__PURE__ */ new Date("2026-11-28T14:34:24.479Z");
     const date = new Intl.DateTimeFormat("ru-RU", {
       timeZone: "Europe/Moscow",
       day: "numeric",
@@ -3144,7 +3144,7 @@ function Pds({ initialTab = "params" }) {
   const patch = (next) => setScenario((current) => ({ ...current, ...next }));
   const result = useMemo5(() => simulatePds(scenario), [scenario]);
   const updatedLabel = useMemo5(() => {
-    const stamp = /* @__PURE__ */ new Date("2026-11-28T14:29:01.560Z");
+    const stamp = /* @__PURE__ */ new Date("2026-11-28T14:34:24.479Z");
     const date = new Intl.DateTimeFormat("ru-RU", {
       timeZone: "Europe/Moscow",
       day: "numeric",
@@ -3809,19 +3809,6 @@ function Pds({ initialTab = "params" }) {
               "\u2014 \u043D\u043E \u0434\u0435\u043D\u044C\u0433\u0438 \u0437\u0430\u043F\u0435\u0440\u0442\u044B \u0434\u043E ",
               PDS_RULES.payoutYears,
               " \u043B\u0435\u0442"
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxs14("div", { className: "summary__meta", children: [
-            /* @__PURE__ */ jsxs14("span", { children: [
-              "\u0412\u043E\u0437\u0440\u0430\u0441\u0442 \u0432\u044B\u043F\u043B\u0430\u0442 \u2014 ",
-              result.payoutAge,
-              " \u043B\u0435\u0442"
-            ] }),
-            /* @__PURE__ */ jsxs14("span", { children: [
-              "\u0414\u043E \u0432\u044B\u043F\u043B\u0430\u0442 \u2014 ",
-              scenario.holdingYears,
-              " ",
-              yearsWord(scenario.holdingYears)
             ] })
           ] })
         ] }) })

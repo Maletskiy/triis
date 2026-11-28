@@ -994,6 +994,12 @@ const metrics = (page) =>
   if (pdsHeadGap !== 28) fail(`ПДС: отступ от описания до контента ${pdsHeadGap}, ожидалось 28`);
   else ok("ПДС: отступ от описания до контента 28 px");
 
+  const pdsMetaLeft = await page.evaluate(
+    () => document.querySelectorAll(".summary .summary__meta").length,
+  );
+  if (pdsMetaLeft !== 0) fail(`в итоге ПДС остались подписи внизу: ${pdsMetaLeft}`);
+  else ok("ПДС: отступ от описания до контента 28 px");
+
   const pdsFooter = await page.evaluate(() => {
     const footer = document.querySelector(".footer");
     if (!footer) return null;

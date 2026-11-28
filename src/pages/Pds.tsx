@@ -907,12 +907,6 @@ export default function Pds({ initialTab = "params" }: { initialTab?: Tab }) {
                 </span>
               </div>
 
-              <div className="summary__meta">
-                <span>Возраст выплат — {result.payoutAge} лет</span>
-                <span>
-                  До выплат — {scenario.holdingYears} {yearsWord(scenario.holdingYears)}
-                </span>
-              </div>
             </div>
           </aside>
         </div>
