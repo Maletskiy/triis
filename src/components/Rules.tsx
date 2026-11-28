@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { Collapse } from "./ui";
+import { FAQ } from "../lib/faq";
 import { compactRub } from "../lib/format";
 import {
   DEDUCTION_BASE_LIMIT,
@@ -10,16 +13,23 @@ import {
 
 export default function Rules({ openYear }: { openYear: number }) {
   const minYears = iis3MinYears(openYear);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
     <article className="rules">
       <p className="rules__lead">
-        Расчёт по правилам {RULES_YEAR} года. Ниже — то, что реально влияет на цифры.
+        Что считает калькулятор, из чего складываются цифры и что он не учитывает —
+        правила {RULES_YEAR} года в одном месте
       </p>
-      <p className="rules__text">
-        Тип А — это бывший ИИС-1, тип Б — бывший ИИС-2. Новые такие счета не открывают
-        с 2024 года, но уже открытые продолжают работать.
-      </p>
+      <section className="rules__block">
+        <h3>Что считает калькулятор</h3>
+        <p className="rules__text">
+          Три сценария на одном наборе параметров: ИИС-3, счёт типа А (бывший ИИС-1) и счёт
+          типа Б (бывший ИИС-2). Для каждого — вычеты по годам, налог при закрытии, капитал
+          на счёте и сумма на руки в ценах сегодня. Новые счета типов А и Б с 2024 года
+          не открывают, но уже открытые работают
+        </p>
+      </section>
 
       <section className="rules__block">
         <h3>Вычет на взнос</h3>
@@ -109,6 +119,51 @@ export default function Rules({ openYear }: { openYear: number }) {
           <li>Возможную смену правил: расчёт по нормам {RULES_YEAR} года</li>
           <li>Неравномерность взносов внутри года — считается, что взнос делается в начале года</li>
         </ul>
+      </section>
+
+      <section className="rules__block">
+        <h3>Частые вопросы</h3>
+        <div className="faq">
+          {FAQ.map((item, index) => {
+            const open = openFaq === index;
+            return (
+              <div className={"faq__item" + (open ? " is-open" : "")} key={item.question}>
+                <h4 className="faq__heading">
+                  <button
+                    type="button"
+                    className="faq__toggle"
+                    aria-expanded={open}
+                    aria-controls={`faq-panel-${index}`}
+                    onClick={() => setOpenFaq(open ? null : index)}
+                  >
+                    <span className="faq__question">{item.question}</span>
+                    <svg
+                      className="faq__chevron"
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M6 9l6 6 6-6"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+                </h4>
+                <Collapse open={open}>
+                  <p className="faq__answer" id={`faq-panel-${index}`}>
+                    {item.answer}
+                  </p>
+                </Collapse>
+              </div>
+            );
+          })}
+        </div>
       </section>
 
       <p className="rules__sources">

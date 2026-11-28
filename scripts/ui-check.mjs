@@ -807,7 +807,14 @@ const metrics = (page) =>
   else ok(`кнопки «наверх» нет, ширина лэйаута ${layoutCheck.appWidth}`);
 
   /* FAQ: ответы свёрнуты, но остаются в DOM — иначе ИИ-краулер прочитает
-     вопрос без ответа. Проверяем и разметку, и анимацию раскрытия. */
+     вопрос без ответа. Проверяем и разметку, и анимацию раскрытия.
+     Вопросы живут на вкладке «Правила», поэтому сначала переключаемся. */
+  await page.evaluate(() => {
+    [...document.querySelectorAll(".tabs .segmented__item")]
+      .find((el) => el.textContent.trim() === "Правила")
+      ?.click();
+  });
+  await new Promise((r) => setTimeout(r, 600));
   const faqBefore = await page.evaluate(() => {
     const items = [...document.querySelectorAll(".faq__item")];
     return {

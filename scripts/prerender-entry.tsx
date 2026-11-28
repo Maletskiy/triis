@@ -3,14 +3,16 @@ import { renderToString } from "react-dom/server";
 import App from "../src/App";
 import Privacy from "../src/pages/Privacy";
 import Topbar from "../src/components/Topbar";
-import { FAQ } from "../src/components/About";
+import { FAQ } from "../src/lib/faq";
 import Pds, { PDS_FAQ } from "../src/pages/Pds";
 
 /** Главная: калькулятор со всеми блоками и текстом под ним. */
 export function renderHome(): string {
+  // Для поисковиков и ИИ-краулеров рендерим вкладку с правилами: в ней весь текст,
+  // а клиент всё равно монтируется заново и открывает параметры.
   return renderToString(
     <StrictMode>
-      <App />
+      <App initialTab="rules" />
     </StrictMode>,
   );
 }

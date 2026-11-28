@@ -2797,42 +2797,8 @@ a {
 }
 
 /* ------------------------------------------------------------------ */
-/* Текст под калькулятором                                             */
-/* Нужен поисковикам и ИИ-краулерам: они читают HTML без JavaScript.    */
+/* Частые вопросы                                                      */
 /* ------------------------------------------------------------------ */
-
-.about {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 48px 56px;
-  margin-top: 48px;
-  padding: 48px 0 8px;
-  border-top: 1px solid var(--primary-10);
-}
-
-.about__col {
-  min-width: 0;
-}
-
-.about__title {
-  margin-bottom: 16px;
-  font-size: var(--title-20-size);
-  line-height: var(--title-20-line);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.about__text {
-  max-width: 52ch;
-  margin-bottom: 12px;
-  font-size: var(--subtitle-size);
-  line-height: 1.55;
-  color: var(--primary-60);
-}
-
-.about__text--muted {
-  color: var(--primary-50);
-}
 
 .faq__item + .faq__item {
   border-top: 1px solid var(--primary-8);
@@ -3011,56 +2977,6 @@ a {
     padding-top: 22px;
     border-top: 1px solid var(--primary-8);
   }
-}
-
-/* Переход между калькуляторами */
-.cross-link {
-  margin-top: 32px;
-}
-
-.cross-link__a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 20px 24px;
-  border-radius: 22px;
-  background: var(--background);
-  text-decoration: none;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.cross-link__a:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 32px #11111114;
-}
-
-.cross-link__body {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.cross-link__title {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.cross-link__text {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--primary-60);
-}
-
-.cross-link__arrow {
-  font-size: 22px;
-  color: var(--primary-40);
-  transition: transform 0.25s ease, color 0.25s ease;
-}
-
-.cross-link__a:hover .cross-link__arrow {
-  transform: translateX(4px);
-  color: var(--primary);
 }
 
 /* Компактная кнопка в заголовке секции */

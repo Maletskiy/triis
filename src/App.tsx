@@ -3,7 +3,6 @@ import Inputs from "./components/Inputs";
 import Summary, { collectWarnings } from "./components/Summary";
 import LikeButton from "./components/LikeButton";
 import Topbar from "./components/Topbar";
-import About from "./components/About";
 import Privacy from "./pages/Privacy";
 import { downloadPdf } from "./lib/pdf";
 import Chart from "./components/Chart";
@@ -42,7 +41,7 @@ function useMediaQuery(query: string): boolean {
   return matches;
 }
 
-export default function App() {
+export default function App({ initialTab = "params" }: { initialTab?: Tab } = {}) {
   const isPrivacy = window.location.pathname.replace(/\/$/, "").endsWith("/privacy");
 
   const [state, setState] = useState<AppState>(() => {
@@ -51,7 +50,7 @@ export default function App() {
       typeof sessionStorage === "undefined" ? "" : sessionStorage.getItem(STATE_KEY) ?? "";
     return readState(fromLink || saved);
   });
-  const [tab, setTab] = useState<Tab>("params");
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [toast, setToast] = useState<{ text: string; visible: boolean } | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [barVisible, setBarVisible] = useState(false);
@@ -364,21 +363,6 @@ export default function App() {
         </aside>
       </main>
 
-      <About />
-
-      <aside className="cross-link" aria-label="Другой калькулятор">
-        <a className="cross-link__a" href="/pds">
-          <span className="cross-link__body">
-            <span className="cross-link__title">Программа долгосрочных сбережений</span>
-            <span className="cross-link__text">
-              Софинансирование до 36 000 ₽ в год, вычет и выплаты — калькулятор ПДС
-            </span>
-          </span>
-          <span className="cross-link__arrow" aria-hidden="true">
-            →
-          </span>
-        </a>
-      </aside>
 
       <footer className="footer">
         <div className="footer__top">
