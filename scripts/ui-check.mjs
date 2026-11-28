@@ -693,6 +693,23 @@ const metrics = (page) =>
     fail(`кнопка сброса не в шапке блока «Счёт»: ${JSON.stringify(reset)}`);
   } else ok(`кнопки 56 px, «Сбросить» ${reset.height} px в шапке «${reset.title}», справа`);
 
+  // однострочный тумблер: текст по центру переключателя
+  const toggleAlign = await page.evaluate(() =>
+    [...document.querySelectorAll(".toggle")].map((toggle) => {
+      const sw = toggle.querySelector(".squish")?.getBoundingClientRect();
+      const label = toggle.querySelector(".toggle__label")?.getBoundingClientRect();
+      if (!sw || !label) return null;
+      return {
+        text: toggle.querySelector(".toggle__label").textContent.trim().slice(0, 24),
+        hint: !!toggle.querySelector(".toggle__hint"),
+        delta: Math.round((label.top + label.height / 2 - (sw.top + sw.height / 2)) * 10) / 10,
+      };
+    }).filter(Boolean),
+  );
+  const misaligned = toggleAlign.filter((item) => Math.abs(item.delta) > 1);
+  if (misaligned.length > 0) fail(`тумблеры не по центру: ${JSON.stringify(misaligned)}`);
+  else ok(`тумблеры выровнены по центру (${toggleAlign.length} шт.)`);
+
   // PDF собирается в приложении: без браузерных колонтитулов и ссылок
   const pdfDir = `${SHOTS}pdf-check`;
   rmSync(pdfDir, { recursive: true, force: true });

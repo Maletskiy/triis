@@ -2639,7 +2639,7 @@ function App() {
   }, []);
   const shareUrl = () => window.location.origin + window.location.pathname + writeState(state);
   const updatedLabel = useMemo4(() => {
-    const stamp = /* @__PURE__ */ new Date("2026-11-28T15:24:49.877Z");
+    const stamp = /* @__PURE__ */ new Date("2026-11-28T15:39:09.820Z");
     const date = new Intl.DateTimeFormat("ru-RU", {
       timeZone: "Europe/Moscow",
       day: "numeric",
@@ -3474,7 +3474,7 @@ function Pds({ initialTab = "params" }) {
   }, [toast]);
   const result = useMemo5(() => simulatePds(scenario), [scenario]);
   const updatedLabel = useMemo5(() => {
-    const stamp = /* @__PURE__ */ new Date("2026-11-28T15:24:49.877Z");
+    const stamp = /* @__PURE__ */ new Date("2026-11-28T15:39:09.820Z");
     const date = new Intl.DateTimeFormat("ru-RU", {
       timeZone: "Europe/Moscow",
       day: "numeric",

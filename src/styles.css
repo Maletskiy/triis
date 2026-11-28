@@ -591,16 +591,31 @@ a {
 
 .toggle {
   display: flex;
-  align-items: flex-start;
+  /* одна строка текста встаёт по центру переключателя */
+  align-items: center;
   gap: 12px;
   margin-top: 16px;
   cursor: pointer;
   user-select: none;
 }
 
+/* с подсказкой блок текста выше переключателя: держим переключатель
+   по центру первой строки, иначе он висит над ней */
+.toggle:has(.toggle__hint) {
+  align-items: flex-start;
+}
+
+.toggle:has(.toggle__hint) .toggle__switch {
+  /* переключатель выше строки на 8 px — поднимаем на половину разницы */
+  margin-top: -4px;
+}
+
 .toggle__switch {
   flex: none;
-  padding-top: 2px;
+  /* без этого span тянет baseline-зазор вокруг кнопки и переключатель
+     съезжает вверх относительно текста */
+  display: flex;
+  align-items: center;
 }
 
 .squish {
