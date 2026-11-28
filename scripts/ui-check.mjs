@@ -936,6 +936,13 @@ const metrics = (page) =>
     rows: document.querySelectorAll(".pds-compare__table tr").length,
     cta: document.querySelector(".pds-cta")?.getAttribute("href"),
   }));
+  const pdsCompareRadius = await page.evaluate(() => {
+    const card = document.querySelector(".pds-compare__card");
+    return card ? Math.round(parseFloat(getComputedStyle(card).borderTopLeftRadius)) : 0;
+  });
+  if (pdsCompareRadius < 8) fail(`у карточек сравнения нет скругления: ${pdsCompareRadius}px`);
+  else ok(`карточки сравнения со скруглением ${pdsCompareRadius} px`);
+
   if (pdsCompare.cards !== 2 || pdsCompare.rows < 5 || pdsCompare.cta !== "/") {
     fail(`вкладка «Сравнение»: ${JSON.stringify(pdsCompare)}`);
   } else ok(`ПДС: сравнение — ${pdsCompare.rows} строк, переход на ИИС-3`);

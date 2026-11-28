@@ -2083,8 +2083,8 @@ function Chart({ rows, height = 260 }) {
           onPointerDown: (e) => pointFromEvent(e.clientX),
           children: [
             /* @__PURE__ */ jsx10("defs", { children: /* @__PURE__ */ jsxs9("linearGradient", { id: "capitalFill", x1: "0", y1: "0", x2: "0", y2: "1", children: [
-              /* @__PURE__ */ jsx10("stop", { offset: "0%", stopColor: "var(--chart-capital)", stopOpacity: "0.26" }),
-              /* @__PURE__ */ jsx10("stop", { offset: "100%", stopColor: "var(--chart-capital)", stopOpacity: "0.02" })
+              /* @__PURE__ */ jsx10("stop", { offset: "0%", stopColor: "var(--primary)", stopOpacity: "0.26" }),
+              /* @__PURE__ */ jsx10("stop", { offset: "100%", stopColor: "var(--primary)", stopOpacity: "0.02" })
             ] }) }),
             gridValues.map((value) => /* @__PURE__ */ jsx10(
               "line",
@@ -2593,7 +2593,7 @@ function App() {
   }, []);
   const shareUrl = () => window.location.origin + window.location.pathname + writeState(state);
   const updatedLabel = useMemo4(() => {
-    const stamp = /* @__PURE__ */ new Date("2026-11-28T14:39:38.789Z");
+    const stamp = /* @__PURE__ */ new Date("2026-11-28T14:49:47.200Z");
     const date = new Intl.DateTimeFormat("ru-RU", {
       timeZone: "Europe/Moscow",
       day: "numeric",
@@ -3144,7 +3144,7 @@ function Pds({ initialTab = "params" }) {
   const patch = (next) => setScenario((current) => ({ ...current, ...next }));
   const result = useMemo5(() => simulatePds(scenario), [scenario]);
   const updatedLabel = useMemo5(() => {
-    const stamp = /* @__PURE__ */ new Date("2026-11-28T14:39:38.789Z");
+    const stamp = /* @__PURE__ */ new Date("2026-11-28T14:49:47.200Z");
     const date = new Intl.DateTimeFormat("ru-RU", {
       timeZone: "Europe/Moscow",
       day: "numeric",

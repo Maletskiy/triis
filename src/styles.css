@@ -3115,7 +3115,7 @@ a {
   gap: 6px;
   padding: 18px;
   border: 1px solid var(--primary-10);
-  border-radius: var(--radius-18);
+  border-radius: var(--radius-20);
 }
 
 .pds-compare__card.is-best {

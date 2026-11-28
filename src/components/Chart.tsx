@@ -86,8 +86,8 @@ export default function Chart({ rows, height = 260 }: Props) {
         >
           <defs>
             <linearGradient id="capitalFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--chart-capital)" stopOpacity="0.26" />
-              <stop offset="100%" stopColor="var(--chart-capital)" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.26" />
+              <stop offset="100%" stopColor="var(--primary)" stopOpacity="0.02" />
             </linearGradient>
           </defs>
 
