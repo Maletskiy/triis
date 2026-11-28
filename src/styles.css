@@ -2919,7 +2919,8 @@ a {
 }
 
 .pds__cross-title {
-  font-size: 15px;
+  font-size: 18px;
+  line-height: 24px;
   font-weight: 600;
 }
 

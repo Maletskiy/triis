@@ -1113,12 +1113,18 @@ const metrics = (page) =>
     const input = block.querySelector(".param__input");
     return {
       title: block.querySelector(".pds__cross-title")?.textContent?.trim(),
+      titleSize: getComputedStyle(block.querySelector(".pds__cross-title")).fontSize,
       note: block.querySelector(".pds__cross-note")?.textContent?.trim() ?? "",
       value: input?.value,
       split: block.querySelector(".pds__split")?.textContent?.replace(/[\u00A0\u202F]/g, " ").trim(),
     };
   });
-  if (!pdsCross || pdsCross.title !== "ИИС-3 рядом" || !pdsCross.note.includes("общий лимит")) {
+  if (
+    !pdsCross ||
+    pdsCross.title !== "ИИС-3 рядом" ||
+    pdsCross.titleSize !== "18px" ||
+    !pdsCross.note.includes("общий лимит")
+  ) {
     fail(`блок «ИИС-3 рядом»: ${JSON.stringify(pdsCross)}`);
   } else ok(`ПДС: блок «ИИС-3 рядом» — ${pdsCross.split}`);
 
