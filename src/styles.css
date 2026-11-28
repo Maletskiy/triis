@@ -3188,7 +3188,8 @@ a {
 .pds-cta__text {
   font-size: var(--subtitle-size);
   line-height: var(--subtitle-line);
-  color: var(--primary-20);
+  /* белый с прозрачностью: primary-* на тёмной плашке не читается */
+  color: #ffffffb8;
 }
 
 .pds-cta__arrow {

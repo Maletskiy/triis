@@ -940,6 +940,32 @@ const metrics = (page) =>
     fail(`вкладка «Сравнение»: ${JSON.stringify(pdsCompare)}`);
   } else ok(`ПДС: сравнение — ${pdsCompare.rows} строк, переход на ИИС-3`);
 
+  // текст на тёмной плашке должен читаться: считаем контраст к фону
+  const ctaContrast = await page.evaluate(() => {
+    const link = document.querySelector(".pds-cta");
+    const text = document.querySelector(".pds-cta__text");
+    if (!link || !text) return null;
+    const parse = (value) => value.match(/[\d.]+/g).map(Number);
+    const [r, g, b, a = 1] = parse(getComputedStyle(text).color);
+    const [br, bg, bb] = parse(getComputedStyle(link).backgroundColor);
+    // композитим текст поверх фона
+    const mix = [r, g, b].map((channel, index) => channel * a + [br, bg, bb][index] * (1 - a));
+    const lum = (color) => {
+      const [rr, gg, bbb] = color.map((channel) => {
+        const c = channel / 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * rr + 0.7152 * gg + 0.0722 * bbb;
+    };
+    const l1 = lum(mix);
+    const l2 = lum([br, bg, bb]);
+    const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    return { ratio: Math.round(ratio * 100) / 100, color: getComputedStyle(text).color };
+  });
+  if (!ctaContrast || ctaContrast.ratio < 4.5) {
+    fail(`описание на плашке плохо читается: ${JSON.stringify(ctaContrast)}`);
+  } else ok(`описание на плашке читается, контраст ${ctaContrast.ratio}:1`);
+
   // вкладка «Правила»: блоки фактов и вопросы
   await page.evaluate(() => {
     [...document.querySelectorAll(".tabs .segmented__item")]
