@@ -2949,13 +2949,18 @@ a {
   margin-top: 4px;
 }
 
+/* Тумблеры — одна группа: без разделителей внутри, воздух 16 px */
 .pds__toggles {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding-top: 22px;
-  margin-top: 22px;
-  border-top: 1px solid var(--primary-8);
+  gap: 16px;
+  padding-top: 0;
+  margin-top: 16px;
+  border-top: 0;
+}
+
+.pds__toggles .toggle {
+  margin-top: 0;
 }
 
 @media (max-width: 900px) {

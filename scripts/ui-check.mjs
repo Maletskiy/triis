@@ -1068,6 +1068,31 @@ const metrics = (page) =>
       crossLast: crossTop > toggles.getBoundingClientRect().bottom - 1,
     };
   });
+  const pdsToggleGroup = await page.evaluate(() => {
+    const group = document.querySelector(".pds__toggles");
+    if (!group) return null;
+    const style = getComputedStyle(group);
+    const items = [...group.querySelectorAll(".toggle")];
+    const gaps = items.slice(1).map((el, i) =>
+      Math.round(el.getBoundingClientRect().top - items[i].getBoundingClientRect().bottom),
+    );
+    return {
+      border: style.borderTopWidth,
+      gap: style.gap,
+      margins: items.map((el) => getComputedStyle(el).marginTop),
+      gaps,
+    };
+  });
+  if (
+    !pdsToggleGroup ||
+    pdsToggleGroup.border !== "0px" ||
+    pdsToggleGroup.gap !== "16px" ||
+    pdsToggleGroup.margins.some((m) => m !== "0px") ||
+    pdsToggleGroup.gaps.some((g) => g !== 16)
+  ) {
+    fail(`группа тумблеров ПДС: ${JSON.stringify(pdsToggleGroup)}`);
+  } else ok("ПДС: тумблеры одной группой — без линии, отступ 16 px");
+
   if (!pdsOrder?.payoutBeforeCross || !pdsOrder?.togglesBeforeCross || !pdsOrder?.crossLast) {
     fail(`порядок блоков ПДС: ${JSON.stringify(pdsOrder)}`);
   } else ok("ПДС: параметры и тумблеры выше блока «ИИС-3 рядом»");
