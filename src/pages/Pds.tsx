@@ -581,6 +581,15 @@ export default function Pds({ initialTab = "params" }: { initialTab?: Tab }) {
                     </div>
 
                     <table className="pds-compare__table">
+                      <thead>
+                        <tr>
+                          <th scope="col" className="pds-compare__corner">
+                            <span className="visually-hidden">Показатель</span>
+                          </th>
+                          <th scope="col">ПДС</th>
+                          <th scope="col">ИИС-3</th>
+                        </tr>
+                      </thead>
                       <tbody>
                         <tr>
                           <th scope="row">Господдержка</th>

@@ -936,6 +936,13 @@ const metrics = (page) =>
     rows: document.querySelectorAll(".pds-compare__table tr").length,
     cta: document.querySelector(".pds-cta")?.getAttribute("href"),
   }));
+  const pdsCompareHead = await page.evaluate(() =>
+    [...document.querySelectorAll(".pds-compare__table thead th")].map((th) => th.textContent.trim()),
+  );
+  if (pdsCompareHead[1] !== "ПДС" || pdsCompareHead[2] !== "ИИС-3") {
+    fail(`в таблице сравнения нет названий колонок: ${JSON.stringify(pdsCompareHead)}`);
+  } else ok("в таблице сравнения подписаны колонки ПДС и ИИС-3");
+
   const pdsCompareRadius = await page.evaluate(() => {
     const card = document.querySelector(".pds-compare__card");
     return card ? Math.round(parseFloat(getComputedStyle(card).borderTopLeftRadius)) : 0;

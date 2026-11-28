@@ -3144,6 +3144,20 @@ a {
   color: var(--primary-50);
 }
 
+.pds-compare__table thead th {
+  padding-bottom: 8px;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--primary-40);
+  border-bottom: 1px solid var(--primary-10);
+}
+
+.pds-compare__table thead th:first-child {
+  text-align: left;
+}
+
 .pds-compare__table td.is-ok {
   color: var(--accent-green);
 }
@@ -3212,4 +3226,17 @@ a {
 .stat__unit {
   font: inherit;
   color: inherit;
+}
+
+/* Скрыто визуально, но доступно скринридерам */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }

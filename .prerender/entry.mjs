@@ -2593,7 +2593,7 @@ function App() {
   }, []);
   const shareUrl = () => window.location.origin + window.location.pathname + writeState(state);
   const updatedLabel = useMemo4(() => {
-    const stamp = /* @__PURE__ */ new Date("2026-11-28T14:49:47.200Z");
+    const stamp = /* @__PURE__ */ new Date("2026-11-28T14:56:18.470Z");
     const date = new Intl.DateTimeFormat("ru-RU", {
       timeZone: "Europe/Moscow",
       day: "numeric",
@@ -3144,7 +3144,7 @@ function Pds({ initialTab = "params" }) {
   const patch = (next) => setScenario((current) => ({ ...current, ...next }));
   const result = useMemo5(() => simulatePds(scenario), [scenario]);
   const updatedLabel = useMemo5(() => {
-    const stamp = /* @__PURE__ */ new Date("2026-11-28T14:49:47.200Z");
+    const stamp = /* @__PURE__ */ new Date("2026-11-28T14:56:18.470Z");
     const date = new Intl.DateTimeFormat("ru-RU", {
       timeZone: "Europe/Moscow",
       day: "numeric",
@@ -3548,47 +3548,54 @@ function Pds({ initialTab = "params" }) {
                   ] })
                 ] })
               ] }),
-              /* @__PURE__ */ jsx15("table", { className: "pds-compare__table", children: /* @__PURE__ */ jsxs14("tbody", { children: [
-                /* @__PURE__ */ jsxs14("tr", { children: [
-                  /* @__PURE__ */ jsx15("th", { scope: "row", children: "\u0413\u043E\u0441\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430" }),
-                  /* @__PURE__ */ jsx15("td", { className: "is-ok", children: rub(result.cofinancing) }),
-                  /* @__PURE__ */ jsx15("td", { children: "\u043D\u0435\u0442" })
-                ] }),
-                /* @__PURE__ */ jsxs14("tr", { children: [
-                  /* @__PURE__ */ jsx15("th", { scope: "row", children: "\u0412\u044B\u0447\u0435\u0442 \u041D\u0414\u0424\u041B" }),
-                  /* @__PURE__ */ jsx15("td", { children: rub(result.refunds) }),
-                  /* @__PURE__ */ jsx15("td", { children: rub(iis.refunds) })
-                ] }),
-                /* @__PURE__ */ jsxs14("tr", { children: [
-                  /* @__PURE__ */ jsx15("th", { scope: "row", children: "\u041D\u0430\u043B\u043E\u0433 \u043F\u0440\u0438\xA0\u0432\u044B\u043F\u043B\u0430\u0442\u0430\u0445" }),
-                  /* @__PURE__ */ jsx15("td", { children: result.exitTax > 0 ? rub(result.exitTax) : "0 \u20BD" }),
-                  /* @__PURE__ */ jsx15("td", { children: iis.exitTax > 0 ? rub(iis.exitTax) : "0 \u20BD" })
-                ] }),
-                /* @__PURE__ */ jsxs14("tr", { children: [
-                  /* @__PURE__ */ jsx15("th", { scope: "row", children: "\u041D\u0430 \u0440\u0443\u043A\u0438" }),
-                  /* @__PURE__ */ jsx15("td", { children: rub(result.net) }),
-                  /* @__PURE__ */ jsx15("td", { children: rub(iis.net) })
-                ] }),
-                /* @__PURE__ */ jsxs14("tr", { children: [
-                  /* @__PURE__ */ jsx15("th", { scope: "row", children: "\u041A\u043E\u0433\u0434\u0430 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u0434\u0435\u043D\u044C\u0433\u0438" }),
-                  /* @__PURE__ */ jsxs14("td", { children: [
-                    "15 \u043B\u0435\u0442 \u0438\u043B\u0438 ",
-                    result.payoutAge,
-                    " \u043B\u0435\u0442"
+              /* @__PURE__ */ jsxs14("table", { className: "pds-compare__table", children: [
+                /* @__PURE__ */ jsx15("thead", { children: /* @__PURE__ */ jsxs14("tr", { children: [
+                  /* @__PURE__ */ jsx15("th", { scope: "col", className: "pds-compare__corner", children: /* @__PURE__ */ jsx15("span", { className: "visually-hidden", children: "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u0435\u043B\u044C" }) }),
+                  /* @__PURE__ */ jsx15("th", { scope: "col", children: "\u041F\u0414\u0421" }),
+                  /* @__PURE__ */ jsx15("th", { scope: "col", children: "\u0418\u0418\u0421-3" })
+                ] }) }),
+                /* @__PURE__ */ jsxs14("tbody", { children: [
+                  /* @__PURE__ */ jsxs14("tr", { children: [
+                    /* @__PURE__ */ jsx15("th", { scope: "row", children: "\u0413\u043E\u0441\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430" }),
+                    /* @__PURE__ */ jsx15("td", { className: "is-ok", children: rub(result.cofinancing) }),
+                    /* @__PURE__ */ jsx15("td", { children: "\u043D\u0435\u0442" })
                   ] }),
-                  /* @__PURE__ */ jsxs14("td", { children: [
-                    "\u0447\u0435\u0440\u0435\u0437 ",
-                    iis.minHolding,
-                    " ",
-                    yearsWord(iis.minHolding)
+                  /* @__PURE__ */ jsxs14("tr", { children: [
+                    /* @__PURE__ */ jsx15("th", { scope: "row", children: "\u0412\u044B\u0447\u0435\u0442 \u041D\u0414\u0424\u041B" }),
+                    /* @__PURE__ */ jsx15("td", { children: rub(result.refunds) }),
+                    /* @__PURE__ */ jsx15("td", { children: rub(iis.refunds) })
+                  ] }),
+                  /* @__PURE__ */ jsxs14("tr", { children: [
+                    /* @__PURE__ */ jsx15("th", { scope: "row", children: "\u041D\u0430\u043B\u043E\u0433 \u043F\u0440\u0438\xA0\u0432\u044B\u043F\u043B\u0430\u0442\u0430\u0445" }),
+                    /* @__PURE__ */ jsx15("td", { children: result.exitTax > 0 ? rub(result.exitTax) : "0 \u20BD" }),
+                    /* @__PURE__ */ jsx15("td", { children: iis.exitTax > 0 ? rub(iis.exitTax) : "0 \u20BD" })
+                  ] }),
+                  /* @__PURE__ */ jsxs14("tr", { children: [
+                    /* @__PURE__ */ jsx15("th", { scope: "row", children: "\u041D\u0430 \u0440\u0443\u043A\u0438" }),
+                    /* @__PURE__ */ jsx15("td", { children: rub(result.net) }),
+                    /* @__PURE__ */ jsx15("td", { children: rub(iis.net) })
+                  ] }),
+                  /* @__PURE__ */ jsxs14("tr", { children: [
+                    /* @__PURE__ */ jsx15("th", { scope: "row", children: "\u041A\u043E\u0433\u0434\u0430 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u0434\u0435\u043D\u044C\u0433\u0438" }),
+                    /* @__PURE__ */ jsxs14("td", { children: [
+                      "15 \u043B\u0435\u0442 \u0438\u043B\u0438 ",
+                      result.payoutAge,
+                      " \u043B\u0435\u0442"
+                    ] }),
+                    /* @__PURE__ */ jsxs14("td", { children: [
+                      "\u0447\u0435\u0440\u0435\u0437 ",
+                      iis.minHolding,
+                      " ",
+                      yearsWord(iis.minHolding)
+                    ] })
+                  ] }),
+                  /* @__PURE__ */ jsxs14("tr", { children: [
+                    /* @__PURE__ */ jsx15("th", { scope: "row", children: "\u041D\u0430\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u043D\u0438\u0435" }),
+                    /* @__PURE__ */ jsx15("td", { children: "\u0434\u0430, \u043A\u0440\u043E\u043C\u0435 \u043F\u043E\u0436\u0438\u0437\u043D\u0435\u043D\u043D\u044B\u0445 \u0432\u044B\u043F\u043B\u0430\u0442" }),
+                    /* @__PURE__ */ jsx15("td", { children: "\u043D\u0435\u0442" })
                   ] })
-                ] }),
-                /* @__PURE__ */ jsxs14("tr", { children: [
-                  /* @__PURE__ */ jsx15("th", { scope: "row", children: "\u041D\u0430\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u043D\u0438\u0435" }),
-                  /* @__PURE__ */ jsx15("td", { children: "\u0434\u0430, \u043A\u0440\u043E\u043C\u0435 \u043F\u043E\u0436\u0438\u0437\u043D\u0435\u043D\u043D\u044B\u0445 \u0432\u044B\u043F\u043B\u0430\u0442" }),
-                  /* @__PURE__ */ jsx15("td", { children: "\u043D\u0435\u0442" })
                 ] })
-              ] }) }),
+              ] }),
               /* @__PURE__ */ jsxs14("div", { className: "callout callout--" + (payoutBigger ? "info" : "warn"), children: [
                 /* @__PURE__ */ jsx15("span", { className: "callout__title", children: payoutBigger ? `\u041F\u0414\u0421 \u0434\u0430\u0451\u0442 \u043D\u0430 ${rub(result.net - iis.net)} \u0431\u043E\u043B\u044C\u0448\u0435` : `\u0418\u0418\u0421-3 \u0434\u0430\u0451\u0442 \u043D\u0430 ${rub(iis.net - result.net)} \u0431\u043E\u043B\u044C\u0448\u0435` }),
                 /* @__PURE__ */ jsx15("span", { className: "callout__text", children: payoutBigger ? "\u041D\u043E \u0434\u0435\u043D\u044C\u0433\u0438 \u0437\u0430\u043F\u0435\u0440\u0442\u044B \u0434\u043E\xA015\u202F\u043B\u0435\u0442 \u0434\u043E\u0433\u043E\u0432\u043E\u0440\u0430 \u0438\u043B\u0438\xA055/60\u202F\u043B\u0435\u0442, \u0430\xA0\u0418\u0418\u0421-3 \u043C\u043E\u0436\u043D\u043E \u0437\u0430\u043A\u0440\u044B\u0442\u044C \u0440\u0430\u043D\u044C\u0448\u0435 \u0431\u0435\u0437\xA0\u043F\u043E\u0442\u0435\u0440\u0438 \u043B\u044C\u0433\u043E\u0442" : "\u041F\u0414\u0421 \u043F\u0440\u043E\u0438\u0433\u0440\u044B\u0432\u0430\u0435\u0442 \u043D\u0430\xA0\u044D\u0442\u0438\u0445 \u043F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u0430\u0445, \u043D\u043E\xA0\u0434\u0435\u043D\u044C\u0433\u0438 \u043C\u043E\u0436\u043D\u043E \u0437\u0430\u0431\u0440\u0430\u0442\u044C \u0440\u0430\u043D\u044C\u0448\u0435 \u0438\xA0\u0434\u043E\xA036 000\u202F\u20BD \u0432\xA0\u0433\u043E\u0434 \u0434\u0430\u0451\u0442 \u0433\u043E\u0441\u0443\u0434\u0430\u0440\u0441\u0442\u0432\u043E" })
