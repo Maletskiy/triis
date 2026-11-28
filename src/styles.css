@@ -68,7 +68,7 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 32px 0 24px;
+  padding: 32px 0 0;
 }
 
 .topbar__brand {
@@ -2722,7 +2722,8 @@ a {
 
 .legal {
   max-width: 44rem;
-  margin: 8px auto 0;
+  /* шапка больше не даёт отступа снизу — держим его здесь, как на калькуляторах */
+  margin: 36px auto 0;
   padding-bottom: 40px;
   font-size: var(--body-size);
   line-height: 24px;

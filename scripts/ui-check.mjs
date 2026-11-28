@@ -74,6 +74,13 @@ const metrics = (page) =>
   });
   if (heading.count !== 1) fail(`на странице ${heading.count} заголовков h1`);
   else ok("h1 на странице один");
+  const topbarPad = await page.evaluate(() => {
+    const bar = document.querySelector(".topbar");
+    return bar ? getComputedStyle(bar).paddingBottom : null;
+  });
+  if (topbarPad !== "0px") fail(`у шапки нижний паддинг ${topbarPad}, ожидалось 0`);
+  else ok("шапка без нижнего паддинга");
+
   const headGap = await page.evaluate(() => {
     const head = document.querySelector(".page-head");
     const tabs = document.querySelector(".tabs");
