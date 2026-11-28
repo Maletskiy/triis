@@ -561,6 +561,17 @@ function Sheet({
     }
   );
 }
+function PageHead({
+  title,
+  lede,
+  children
+}) {
+  return /* @__PURE__ */ jsxs("div", { className: "page-head", children: [
+    /* @__PURE__ */ jsx("h1", { className: "page-title", children: title }),
+    /* @__PURE__ */ jsx("p", { className: "page-lede", children: lede }),
+    children
+  ] });
+}
 
 // src/components/WakeSlider.tsx
 import { useCallback as useCallback2, useEffect as useEffect2, useRef as useRef2, useState as useState2 } from "react";
@@ -2582,7 +2593,7 @@ function App() {
   }, []);
   const shareUrl = () => window.location.origin + window.location.pathname + writeState(state);
   const updatedLabel = useMemo4(() => {
-    const stamp = /* @__PURE__ */ new Date("2026-11-28T14:18:42.662Z");
+    const stamp = /* @__PURE__ */ new Date("2026-11-28T14:29:01.560Z");
     const date = new Intl.DateTimeFormat("ru-RU", {
       timeZone: "Europe/Moscow",
       day: "numeric",
@@ -2647,10 +2658,13 @@ ${body}`], { type: "text/csv;charset=utf-8" });
       /* @__PURE__ */ jsx14("span", { className: "topbar__link is-current", children: "\u0418\u0418\u0421-3" }),
       /* @__PURE__ */ jsx14("a", { className: "topbar__link", href: "/pds", children: "\u041F\u0414\u0421" })
     ] }) }),
-    /* @__PURE__ */ jsxs13("div", { className: "page-head", children: [
-      /* @__PURE__ */ jsx14("h1", { className: "page-title", children: "\u041A\u0430\u043B\u044C\u043A\u0443\u043B\u044F\u0442\u043E\u0440 \u0418\u0418\u0421-3: \u0432\u044B\u0447\u0435\u0442\u044B, \u043D\u0430\u043B\u043E\u0433\u0438, \u0434\u043E\u0445\u043E\u0434\u043D\u043E\u0441\u0442\u044C" }),
-      /* @__PURE__ */ jsx14("p", { className: "page-lede", children: "\u0422\u0440\u0438 \u0442\u0438\u043F\u0430 \u0441\u0447\u0451\u0442\u0430 \u043D\u0430\xA0\u043E\u0434\u043D\u043E\u043C \u043D\u0430\u0431\u043E\u0440\u0435 \u043F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u043E\u0432: \u0432\u044B\u0447\u0435\u0442\u044B \u043F\u043E\xA0\u0433\u043E\u0434\u0430\u043C, \u043D\u0430\u043B\u043E\u0433 \u043F\u0440\u0438\xA0\u0437\u0430\u043A\u0440\u044B\u0442\u0438\u0438 \u0438\xA0\u0434\u043E\u0445\u043E\u0434\u043D\u043E\u0441\u0442\u044C \u0441\xA0\u043F\u043E\u043F\u0440\u0430\u0432\u043A\u043E\u0439 \u043D\u0430\xA0\u0438\u043D\u0444\u043B\u044F\u0446\u0438\u044E. \u041F\u0440\u0430\u0432\u0438\u043B\u0430 2026\u202F\u0433\u043E\u0434\u0430" })
-    ] }),
+    /* @__PURE__ */ jsx14(
+      PageHead,
+      {
+        title: "\u041A\u0430\u043B\u044C\u043A\u0443\u043B\u044F\u0442\u043E\u0440 \u0418\u0418\u0421-3: \u0432\u044B\u0447\u0435\u0442\u044B, \u043D\u0430\u043B\u043E\u0433\u0438, \u0434\u043E\u0445\u043E\u0434\u043D\u043E\u0441\u0442\u044C",
+        lede: "\u0422\u0440\u0438 \u0442\u0438\u043F\u0430 \u0441\u0447\u0451\u0442\u0430 \u043D\u0430\xA0\u043E\u0434\u043D\u043E\u043C \u043D\u0430\u0431\u043E\u0440\u0435 \u043F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u043E\u0432: \u0432\u044B\u0447\u0435\u0442\u044B \u043F\u043E\xA0\u0433\u043E\u0434\u0430\u043C, \u043D\u0430\u043B\u043E\u0433 \u043F\u0440\u0438\xA0\u0437\u0430\u043A\u0440\u044B\u0442\u0438\u0438 \u0438\xA0\u0434\u043E\u0445\u043E\u0434\u043D\u043E\u0441\u0442\u044C \u0441\xA0\u043F\u043E\u043F\u0440\u0430\u0432\u043A\u043E\u0439 \u043D\u0430\xA0\u0438\u043D\u0444\u043B\u044F\u0446\u0438\u044E. \u041F\u0440\u0430\u0432\u0438\u043B\u0430 2026\u202F\u0433\u043E\u0434\u0430"
+      }
+    ),
     /* @__PURE__ */ jsxs13("div", { className: "print-head", children: [
       /* @__PURE__ */ jsxs13("div", { children: [
         /* @__PURE__ */ jsx14("strong", { children: "\u0422\u0420\u0418\u0418\u0421\xA0\u2014 \u043A\u0430\u043B\u044C\u043A\u0443\u043B\u044F\u0442\u043E\u0440 \u0418\u0418\u0421" }),
@@ -3130,7 +3144,7 @@ function Pds({ initialTab = "params" }) {
   const patch = (next) => setScenario((current) => ({ ...current, ...next }));
   const result = useMemo5(() => simulatePds(scenario), [scenario]);
   const updatedLabel = useMemo5(() => {
-    const stamp = /* @__PURE__ */ new Date("2026-11-28T14:18:42.662Z");
+    const stamp = /* @__PURE__ */ new Date("2026-11-28T14:29:01.560Z");
     const date = new Intl.DateTimeFormat("ru-RU", {
       timeZone: "Europe/Moscow",
       day: "numeric",
@@ -3198,8 +3212,13 @@ function Pds({ initialTab = "params" }) {
       /* @__PURE__ */ jsx15("span", { className: "topbar__link is-current", children: "\u041F\u0414\u0421" })
     ] }) }),
     /* @__PURE__ */ jsxs14("main", { children: [
-      /* @__PURE__ */ jsx15("h1", { className: "page-title", children: "\u041A\u0430\u043B\u044C\u043A\u0443\u043B\u044F\u0442\u043E\u0440 \u041F\u0414\u0421: \u0441\u043E\u0444\u0438\u043D\u0430\u043D\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435, \u0432\u044B\u0447\u0435\u0442 \u0438\xA0\u0432\u044B\u043F\u043B\u0430\u0442\u044B" }),
-      /* @__PURE__ */ jsx15("p", { className: "page-lede", children: "\u041F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430 \u0434\u043E\u043B\u0433\u043E\u0441\u0440\u043E\u0447\u043D\u044B\u0445 \u0441\u0431\u0435\u0440\u0435\u0436\u0435\u043D\u0438\u0439: \u0441\u043A\u043E\u043B\u044C\u043A\u043E \u0434\u043E\u0431\u0430\u0432\u0438\u0442 \u0433\u043E\u0441\u0443\u0434\u0430\u0440\u0441\u0442\u0432\u043E, \u0447\u0442\u043E\xA0\u0432\u0435\u0440\u043D\u0451\u0442 \u043D\u0430\u043B\u043E\u0433\u043E\u0432\u0430\u044F \u0438\xA0\u0441\u043A\u043E\u043B\u044C\u043A\u043E \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u043A\xA0\u0432\u044B\u043F\u043B\u0430\u0442\u0430\u043C. \u041F\u0440\u0430\u0432\u0438\u043B\u0430 2026\u202F\u0433\u043E\u0434\u0430" }),
+      /* @__PURE__ */ jsx15(
+        PageHead,
+        {
+          title: "\u041A\u0430\u043B\u044C\u043A\u0443\u043B\u044F\u0442\u043E\u0440 \u041F\u0414\u0421: \u0441\u043E\u0444\u0438\u043D\u0430\u043D\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435, \u0432\u044B\u0447\u0435\u0442 \u0438\xA0\u0432\u044B\u043F\u043B\u0430\u0442\u044B",
+          lede: "\u041F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430 \u0434\u043E\u043B\u0433\u043E\u0441\u0440\u043E\u0447\u043D\u044B\u0445 \u0441\u0431\u0435\u0440\u0435\u0436\u0435\u043D\u0438\u0439: \u0441\u043A\u043E\u043B\u044C\u043A\u043E \u0434\u043E\u0431\u0430\u0432\u0438\u0442 \u0433\u043E\u0441\u0443\u0434\u0430\u0440\u0441\u0442\u0432\u043E, \u0447\u0442\u043E\xA0\u0432\u0435\u0440\u043D\u0451\u0442 \u043D\u0430\u043B\u043E\u0433\u043E\u0432\u0430\u044F \u0438\xA0\u0441\u043A\u043E\u043B\u044C\u043A\u043E \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u043A\xA0\u0432\u044B\u043F\u043B\u0430\u0442\u0430\u043C. \u041F\u0440\u0430\u0432\u0438\u043B\u0430 2026\u202F\u0433\u043E\u0434\u0430"
+        }
+      ),
       /* @__PURE__ */ jsxs14("div", { className: "layout pds__layout", children: [
         /* @__PURE__ */ jsxs14("div", { className: "layout__main", children: [
           /* @__PURE__ */ jsx15("div", { className: "tabs", ref: tabsRef, children: /* @__PURE__ */ jsx15("div", { className: "tabs__inner", children: /* @__PURE__ */ jsxs14("div", { className: "segmented", role: "tablist", "aria-label": "\u0420\u0430\u0437\u0434\u0435\u043B\u044B", children: [

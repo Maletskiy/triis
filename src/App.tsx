@@ -12,6 +12,7 @@ import Compare from "./components/Compare";
 import Rules from "./components/Rules";
 import {
   AnimatedHeight,
+  PageHead,
   CopyButton,
   RollingNumber,
   Section,
@@ -226,13 +227,10 @@ export default function App() {
         </nav>
       </Topbar>
 
-      <div className="page-head">
-        <h1 className="page-title">Калькулятор ИИС-3: вычеты, налоги, доходность</h1>
-        <p className="page-lede">
-          Три типа счёта на одном наборе параметров: вычеты по годам, налог при закрытии
-          и доходность с поправкой на инфляцию. Правила 2026 года
-        </p>
-      </div>
+      <PageHead
+        title="Калькулятор ИИС-3: вычеты, налоги, доходность"
+        lede="Три типа счёта на одном наборе параметров: вычеты по годам, налог при закрытии и доходность с поправкой на инфляцию. Правила 2026 года"
+      />
 
       <div className="print-head">
         <div>

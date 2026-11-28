@@ -3,6 +3,7 @@ import Topbar from "../components/Topbar";
 import LikeButton from "../components/LikeButton";
 import WakeSlider from "../components/WakeSlider";
 import {
+  PageHead,
   AnimatedHeight,
   Collapse,
   RollingNumber,
@@ -243,11 +244,10 @@ export default function Pds({ initialTab = "params" }: { initialTab?: Tab }) {
       </Topbar>
 
       <main>
-        <h1 className="page-title">Калькулятор ПДС: софинансирование, вычет и выплаты</h1>
-        <p className="page-lede">
-          Программа долгосрочных сбережений: сколько добавит государство, что вернёт налоговая
-          и сколько останется к выплатам. Правила 2026 года
-        </p>
+        <PageHead
+          title="Калькулятор ПДС: софинансирование, вычет и выплаты"
+          lede="Программа долгосрочных сбережений: сколько добавит государство, что вернёт налоговая и сколько останется к выплатам. Правила 2026 года"
+        />
 
         <div className="layout pds__layout">
           <div className="layout__main">

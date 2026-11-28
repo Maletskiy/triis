@@ -685,3 +685,29 @@ export function ClearableInput({
     </span>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Шапка страницы                                                     */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Заголовок и описание страницы. Живёт в одном месте, чтобы отступы
+ * и кегли не разъезжались между калькуляторами.
+ */
+export function PageHead({
+  title,
+  lede,
+  children,
+}: {
+  title: string;
+  lede: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="page-head">
+      <h1 className="page-title">{title}</h1>
+      <p className="page-lede">{lede}</p>
+      {children}
+    </div>
+  );
+}

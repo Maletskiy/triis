@@ -74,6 +74,15 @@ const metrics = (page) =>
   });
   if (heading.count !== 1) fail(`на странице ${heading.count} заголовков h1`);
   else ok("h1 на странице один");
+  const headGap = await page.evaluate(() => {
+    const head = document.querySelector(".page-head");
+    const tabs = document.querySelector(".tabs");
+    if (!head || !tabs) return null;
+    return Math.round(tabs.getBoundingClientRect().top - head.getBoundingClientRect().bottom);
+  });
+  if (headGap !== 28) fail(`отступ от описания до контента ${headGap}, ожидалось 28`);
+  else ok(`отступ от описания до контента 28 px`);
+
   if (!heading.name.includes("Калькулятор ИИС")) fail(`h1 без запроса: "${heading.name}"`);
   else if (!heading.lede.includes("вычеты по годам")) fail(`у заголовка нет описания: "${heading.lede}"`);
   else if (heading.brand !== "Калькуляторы ИИС и ПДС") fail(`в шапке другое описание: "${heading.brand}"`);
@@ -256,17 +265,23 @@ const metrics = (page) =>
   if (barGeometry.bottomGap < 14) fail(`низ слайдера слишком близко к подсказке: ${barGeometry.bottomGap}`);
   else ok(`отступ снизу от слайдера — ${barGeometry.bottomGap} px`);
 
+  // Ставим слайдер в начало: иначе при значении на максимуме драг вправо
+  // ничего не меняет и «вскипание» не проверить.
   await page.$eval(".wks", (el) => el.scrollIntoView({ block: "center" }));
+  await new Promise((r) => setTimeout(r, 250));
+  await page.focus(".wks");
+  await page.keyboard.press("Home");
   await new Promise((r) => setTimeout(r, 250));
   const wakeBox = await page.$eval(".wks", (el) => {
     const rect = el.getBoundingClientRect();
-    return { x: rect.x, y: rect.y, w: rect.width, h: rect.height };
+    return { x: rect.x, y: rect.y, w: rect.width, h: rect.height, inView: rect.top >= 0 && rect.bottom <= window.innerHeight };
   });
+  if (!wakeBox.inView) fail(`слайдер вне экрана: ${JSON.stringify(wakeBox)}`);
   const valueBefore = await page.$eval(".wks", (el) => el.getAttribute("aria-valuenow"));
-  await page.mouse.move(wakeBox.x + wakeBox.w * 0.2, wakeBox.y + wakeBox.h / 2);
+  await page.mouse.move(wakeBox.x + wakeBox.w * 0.15, wakeBox.y + wakeBox.h / 2);
   await page.mouse.down();
-  await page.mouse.move(wakeBox.x + wakeBox.w * 0.55, wakeBox.y + wakeBox.h / 2, { steps: 3 });
-  await page.mouse.move(wakeBox.x + wakeBox.w * 0.9, wakeBox.y + wakeBox.h / 2, { steps: 3 });
+  await page.mouse.move(wakeBox.x + wakeBox.w * 0.6, wakeBox.y + wakeBox.h / 2, { steps: 3 });
+  await page.mouse.move(wakeBox.x + wakeBox.w * 0.95, wakeBox.y + wakeBox.h / 2, { steps: 3 });
   const wakeDuring = await page.$$eval(".wks__bar", (els) =>
     els.filter((el) => {
       const match = el.style.transform.match(/scaleY\(([\d.]+)\)/);
@@ -969,6 +984,15 @@ const metrics = (page) =>
   if (pdsMax < 0) fail("страница ПДС: не нашлось поле «Взнос в год»");
   else if (pdsMax > 36_000) fail(`софинансирование больше потолка: ${pdsMax}`);
   else ok(`софинансирование в потолке: максимум ${pdsMax} ₽ в год`);
+
+  const pdsHeadGap = await page.evaluate(() => {
+    const head = document.querySelector(".page-head");
+    const tabs = document.querySelector(".tabs");
+    if (!head || !tabs) return null;
+    return Math.round(tabs.getBoundingClientRect().top - head.getBoundingClientRect().bottom);
+  });
+  if (pdsHeadGap !== 28) fail(`ПДС: отступ от описания до контента ${pdsHeadGap}, ожидалось 28`);
+  else ok("ПДС: отступ от описания до контента 28 px");
 
   const pdsFooter = await page.evaluate(() => {
     const footer = document.querySelector(".footer");
