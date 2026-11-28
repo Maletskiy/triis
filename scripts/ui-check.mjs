@@ -1,5 +1,5 @@
 import puppeteer from "puppeteer-core";
-import { mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -709,10 +709,14 @@ const metrics = (page) =>
     const raw = readFileSync(`${pdfDir}/${pdfFiles[0]}`).toString("latin1");
     const pages = (raw.match(/\/Type\s*\/Page[^s]/g) || []).length;
     const fonts = (raw.match(/\/FontFile\d?/g) || []).length;
+    // шрифты должны быть встроены целиком: subset ломал глифы и текст рассыпался
+    const size = statSync(`${pdfDir}/${pdfFiles[0]}`).size;
     if (!raw.startsWith("%PDF") || pages < 1 || fonts < 1 || /https?:\/\//.test(raw)) {
       fail(`PDF собран неверно: страниц ${pages}, шрифтов ${fonts}`);
+    } else if (size < 100_000) {
+      fail(`PDF слишком лёгкий (${Math.round(size / 1024)} КБ) — похоже, шрифты встроены частями`);
     } else {
-      ok(`PDF: ${pdfFiles[0]}, ${pages} стр., шрифтов ${fonts}, ссылок нет`);
+      ok(`PDF: ${pdfFiles[0]}, ${pages} стр., шрифтов ${fonts}, ${Math.round(size / 1024)} КБ, ссылок нет`);
     }
   }
 
@@ -1039,6 +1043,67 @@ const metrics = (page) =>
   );
   if (pdsMetaLeft !== 0) fail(`в итоге ПДС остались подписи внизу: ${pdsMetaLeft}`);
   else ok("ПДС: отступ от описания до контента 28 px");
+
+  // кнопки экспорта на ПДС: поделиться ссылкой и скачать PDF
+  const pdsActions = await page.evaluate(() =>
+    [...document.querySelectorAll(".actions .btn")].map((el) => el.textContent.trim()),
+  );
+  if (!pdsActions.some((t) => t.includes("Поделиться")) || !pdsActions.some((t) => t.includes("Скачать PDF"))) {
+    fail(`на ПДС нет кнопок экспорта: ${JSON.stringify(pdsActions)}`);
+  } else ok(`ПДС: кнопки «${pdsActions.join("», «")}»`);
+
+  // ссылка несёт параметры расчёта, а адрес страницы остаётся чистым
+  const pdsShare = await page.evaluate(async () => {
+    const button = [...document.querySelectorAll(".actions .btn")].find((el) =>
+      el.textContent.includes("Поделиться"),
+    );
+    button?.click();
+    await new Promise((r) => setTimeout(r, 300));
+    const href = location.href;
+    const saved = sessionStorage.getItem("triis:pds") ?? "";
+    return { href, saved };
+  });
+  if (pdsShare.href.includes("#") || !pdsShare.saved.includes("hy=")) {
+    fail(`ПДС: адрес не чистый или состояние не сохраняется: ${JSON.stringify(pdsShare)}`);
+  } else ok("ПДС: адрес чистый, состояние — в памяти вкладки");
+
+  await page.goto(APP_URL + "pds.html#g=f&age=50&d=120000&c=300000&cy=5&hy=5&r=9&i=5&p=term5", {
+    waitUntil: "networkidle0",
+  });
+  // смена только hash не перемонтирует приложение — нужна настоящая перезагрузка
+  await page.reload({ waitUntil: "networkidle0" });
+  await new Promise((r) => setTimeout(r, 700));
+  const pdsFromLink = await page.evaluate(() => ({
+    age: [...document.querySelectorAll(".param__input")].find((el) =>
+      (el.getAttribute("aria-label") || "").includes("Возраст"),
+    )?.value,
+    clean: location.hash === "",
+  }));
+  if (pdsFromLink.age !== "50" || !pdsFromLink.clean) {
+    fail(`ПДС: ссылка с параметрами не применилась: ${JSON.stringify(pdsFromLink)}`);
+  } else ok("ПДС: ссылка с параметрами применяется, адрес очищается");
+
+  // PDF ПДС
+  const pdsPdfDir = `${SHOTS}pdf-pds`;
+  rmSync(pdsPdfDir, { recursive: true, force: true });
+  mkdirSync(pdsPdfDir, { recursive: true });
+  const pdsPdfSession = await page.createCDPSession();
+  await pdsPdfSession.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: pdsPdfDir });
+  await page.evaluate(() => {
+    [...document.querySelectorAll(".actions .btn")].find((el) => el.textContent.includes("Скачать PDF"))?.click();
+  });
+  await new Promise((r) => setTimeout(r, 4000));
+  const pdsPdfFiles = readdirSync(pdsPdfDir);
+  if (pdsPdfFiles.length !== 1) fail(`PDF ПДС не скачался: ${JSON.stringify(pdsPdfFiles)}`);
+  else {
+    const path = `${pdsPdfDir}/${pdsPdfFiles[0]}`;
+    const raw = readFileSync(path).toString("latin1");
+    const fonts = (raw.match(/\/FontFile\d?/g) || []).length;
+    const size = statSync(path).size;
+    if (!raw.startsWith("%PDF") || fonts < 3 || size < 100_000) {
+      fail(`PDF ПДС собран неверно: шрифтов ${fonts}, ${Math.round(size / 1024)} КБ`);
+    } else ok(`PDF ПДС: ${pdsPdfFiles[0]}, шрифтов ${fonts}, ${Math.round(size / 1024)} КБ`);
+  }
 
   const pdsFooter = await page.evaluate(() => {
     const footer = document.querySelector(".footer");

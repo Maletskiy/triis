@@ -3,13 +3,13 @@ import { ACCOUNT_LABELS } from "./calc";
 import { compactRub, rub, yearsWord } from "./format";
 import { formatHuman, yearOf } from "./dates";
 
-const A4 = { width: 595.28, height: 841.89 };
-const MARGIN = 42;
-const INK = { r: 0.067, g: 0.067, b: 0.067 };
-const MUTED = { r: 0.45, g: 0.45, b: 0.45 };
-const LIGHT = { r: 0.8, g: 0.8, b: 0.8 };
+export const A4 = { width: 595.28, height: 841.89 };
+export const MARGIN = 42;
+export const INK = { r: 0.067, g: 0.067, b: 0.067 };
+export const MUTED = { r: 0.45, g: 0.45, b: 0.45 };
+export const LIGHT = { r: 0.8, g: 0.8, b: 0.8 };
 
-type Ctx = {
+export type Ctx = {
   doc: any;
   page: any;
   y: number;
@@ -18,12 +18,12 @@ type Ctx = {
   bold: any;
 };
 
-function newPage(ctx: Ctx) {
+export function newPage(ctx: Ctx) {
   ctx.page = ctx.doc.addPage([A4.width, A4.height]);
   ctx.y = A4.height - MARGIN;
 }
 
-function text(
+export function text(
   ctx: Ctx,
   value: string,
   options: { size?: number; font?: any; color?: any; x?: number; gap?: number } = {},
@@ -42,13 +42,13 @@ function text(
   ctx.y -= size + (options.gap ?? 6);
 }
 
-let toColor: ((color: { r: number; g: number; b: number }) => any) | null = null;
+export let toColor: ((color: { r: number; g: number; b: number }) => any) | null = null;
 
-function rgbOf(color: { r: number; g: number; b: number }) {
+export function rgbOf(color: { r: number; g: number; b: number }) {
   return toColor ? toColor(color) : color;
 }
 
-function wrap(font: any, value: string, size: number, width: number): string[] {
+export function wrap(font: any, value: string, size: number, width: number): string[] {
   const words = value.split(/\s+/);
   const lines: string[] = [];
   let line = "";
@@ -75,7 +75,12 @@ export type PdfInput = {
 };
 
 /** Собирает PDF-отчёт без браузерных колонтитулов и ссылок. */
-export async function buildPdf(input: PdfInput): Promise<Blob> {
+/**
+ * Готовит документ и три шрифта. Шрифты встраиваются целиком:
+ * subset: true у pdf-lib ломает CFF в OTF — в файле остаются верные ToUnicode,
+ * но неверные глифы, и текст в PDF рассыпается в кракозябры.
+ */
+export async function createPdfDoc(): Promise<Ctx> {
   const [{ PDFDocument, rgb: makeRgb }, fontkit] = await Promise.all([
     import("pdf-lib"),
     import("@pdf-lib/fontkit"),
@@ -86,13 +91,18 @@ export async function buildPdf(input: PdfInput): Promise<Blob> {
 
   const load = async (file: string) => {
     const bytes = await fetch(`/fonts/${file}`).then((response) => response.arrayBuffer());
-    return doc.embedFont(bytes, { subset: true });
+    return doc.embedFont(bytes, { subset: false });
   };
   const regular = await load("sbsans-regular.otf");
   const semibold = await load("sbsans-semibold.otf");
   const bold = await load("sbsans-bold.otf");
 
-  const ctx: Ctx = { doc, page: null, y: 0, regular, semibold, bold };
+  return { doc, page: null, y: 0, regular, semibold, bold };
+}
+
+export async function buildPdf(input: PdfInput): Promise<Blob> {
+  const ctx = await createPdfDoc();
+  const { doc, regular, semibold, bold } = ctx;
   newPage(ctx);
 
   const width = A4.width - MARGIN * 2;

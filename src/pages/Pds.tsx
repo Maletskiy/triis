@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Topbar from "../components/Topbar";
 import LikeButton from "../components/LikeButton";
 import WakeSlider from "../components/WakeSlider";
@@ -6,12 +6,15 @@ import {
   PageHead,
   AnimatedHeight,
   Collapse,
+  CopyButton,
   RollingNumber,
   Section,
   Segmented,
   Toggle,
   useSlidingThumb,
 } from "../components/ui";
+import { downloadPdsPdf } from "../lib/pds-pdf";
+import { readPdsState, writePdsState } from "../lib/pds-url";
 import { compactRub, parseNumber, rub, yearsWord } from "../lib/format";
 import { ndfl } from "../lib/rules";
 import { simulate } from "../lib/calc";
@@ -152,8 +155,16 @@ function Param({
   );
 }
 
+const STATE_KEY = "triis:pds";
+
 export default function Pds({ initialTab = "params" }: { initialTab?: Tab }) {
-  const [scenario, setScenario] = useState<PdsScenario>(PDS_DEFAULTS);
+  const [scenario, setScenario] = useState<PdsScenario>(() => {
+    const fromLink = window.location.hash;
+    const saved =
+      typeof sessionStorage === "undefined" ? "" : sessionStorage.getItem(STATE_KEY) ?? "";
+    return readPdsState(fromLink || saved);
+  });
+  const [toast, setToast] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>(initialTab);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const tabsRef = useRef<HTMLDivElement | null>(null);
@@ -161,6 +172,25 @@ export default function Pds({ initialTab = "params" }: { initialTab?: Tab }) {
 
   const patch = (next: Partial<PdsScenario>) =>
     setScenario((current) => ({ ...current, ...next }));
+
+  // Состояние живёт в памяти вкладки, адрес остаётся чистым: ссылка с
+  // параметрами собирается только по кнопке «Поделиться расчётом».
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(STATE_KEY, writePdsState(scenario).slice(1));
+    } catch {
+      // приватный режим может запретить запись — расчёт от этого не страдает
+    }
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, [scenario]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 2400);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
 
   const result = useMemo(() => simulatePds(scenario), [scenario]);
 
@@ -916,10 +946,34 @@ export default function Pds({ initialTab = "params" }: { initialTab?: Tab }) {
                 </span>
               </div>
 
+              <div className="actions">
+                <CopyButton
+                  text={window.location.origin + window.location.pathname + writePdsState(scenario)}
+                  label="Поделиться расчётом"
+                  copiedLabel="Ссылка скопирована"
+                  onResult={(ok) => {
+                    if (!ok) setToast("Браузер не дал скопировать — выделите адрес вручную");
+                  }}
+                />
+                <button
+                  type="button"
+                  className="btn btn--ghost"
+                  onClick={() => downloadPdsPdf(scenario)}
+                  title="Готовый PDF с расчётом и таблицей по годам"
+                >
+                  Скачать PDF
+                </button>
+              </div>
             </div>
           </aside>
         </div>
       </main>
+
+      {toast ? (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      ) : null}
 
       <footer className="footer">
         <div className="footer__top">

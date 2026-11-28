@@ -1,3 +1,197 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res) => function __init() {
+  return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// src/lib/rules.ts
+function ndfl(taxableIncome) {
+  if (taxableIncome <= 0) return 0;
+  let tax = 0;
+  let previous = 0;
+  for (const bracket of NDFL_BRACKETS) {
+    const slice = Math.min(taxableIncome, bracket.upTo) - previous;
+    if (slice > 0) tax += slice * bracket.rate;
+    if (taxableIncome <= bracket.upTo) break;
+    previous = bracket.upTo;
+  }
+  return tax;
+}
+function marginalRate(taxableIncome) {
+  for (const bracket of NDFL_BRACKETS) {
+    if (taxableIncome <= bracket.upTo) return bracket.rate;
+  }
+  return NDFL_BRACKETS[NDFL_BRACKETS.length - 1].rate;
+}
+function taxOnGains(gain, manualRate) {
+  if (gain <= 0) return 0;
+  if (manualRate && manualRate > 0) return gain * manualRate;
+  const first = Math.min(gain, NDFL_BRACKETS[0].upTo) * NDFL_BRACKETS[0].rate;
+  const rest = Math.max(0, gain - NDFL_BRACKETS[0].upTo) * NDFL_BRACKETS[1].rate;
+  return first + rest;
+}
+function iis3MinYears(openYear) {
+  if (openYear <= 2026) return 5;
+  return Math.min(10, 5 + (openYear - 2026));
+}
+var RULES_YEAR, DEDUCTION_BASE_LIMIT, OLD_IIS_CONTRIBUTION_LIMIT, IIS3_PROFIT_EXEMPT_LIMIT, OLD_IIS_MIN_YEARS, NDFL_BRACKETS;
+var init_rules = __esm({
+  "src/lib/rules.ts"() {
+    "use strict";
+    RULES_YEAR = 2026;
+    DEDUCTION_BASE_LIMIT = 4e5;
+    OLD_IIS_CONTRIBUTION_LIMIT = 1e6;
+    IIS3_PROFIT_EXEMPT_LIMIT = 3e7;
+    OLD_IIS_MIN_YEARS = 3;
+    NDFL_BRACKETS = [
+      { upTo: 24e5, rate: 0.13 },
+      { upTo: 5e6, rate: 0.15 },
+      { upTo: 2e7, rate: 0.18 },
+      { upTo: 5e7, rate: 0.2 },
+      { upTo: Infinity, rate: 0.22 }
+    ];
+  }
+});
+
+// src/lib/calc.ts
+var calc_exports = {};
+__export(calc_exports, {
+  ACCOUNT_LABELS: () => ACCOUNT_LABELS,
+  ACCOUNT_ORDER: () => ACCOUNT_ORDER,
+  bestAccount: () => bestAccount,
+  compare: () => compare,
+  minHoldingYears: () => minHoldingYears,
+  simulate: () => simulate
+});
+function nonNegative(value) {
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+function minHoldingYears(type, openYear) {
+  return type === "iis3" ? iis3MinYears(openYear) : OLD_IIS_MIN_YEARS;
+}
+function simulateCore(type, scenario, years) {
+  const limitContribution = (raw) => type === "iis3" ? nonNegative(raw) : Math.min(nonNegative(raw), OLD_IIS_CONTRIBUTION_LIMIT);
+  const contributionFor = (year) => limitContribution(
+    scenario.contributionMode === "custom" ? scenario.contributions[year - 1] ?? 0 : scenario.annualContribution
+  );
+  const openYear = Number(scenario.openDate.slice(0, 4)) || 2026;
+  const minHolding = minHoldingYears(type, openYear);
+  const rate = nonNegative(scenario.returnPct) / 100;
+  const horizon = Math.max(0, Math.floor(years));
+  const income = nonNegative(scenario.officialIncome);
+  const incomeTax = ndfl(income);
+  const baseRate = scenario.manualRate && scenario.manualRate > 0 ? scenario.manualRate : marginalRate(income);
+  const periods = Math.min(12, Math.max(1, Math.round(scenario.periodsPerYear || 1)));
+  const ratePerPeriod = rate / periods;
+  const rows = [];
+  let capital = 0;
+  let contributionsTotal = 0;
+  let refundsTotal = 0;
+  let reinvestedTotal = 0;
+  let pendingRefund = 0;
+  for (let year = 1; year <= horizon; year += 1) {
+    const contribution = contributionFor(year);
+    if (scenario.reinvestRefunds && pendingRefund > 0) {
+      capital += pendingRefund;
+      reinvestedTotal += pendingRefund;
+    }
+    pendingRefund = 0;
+    const startCapital = capital;
+    capital += contribution;
+    for (let period = 0; period < periods; period += 1) {
+      capital *= 1 + ratePerPeriod;
+    }
+    contributionsTotal += contribution;
+    const growth = capital - startCapital - contribution;
+    const deductibleBase = Math.min(contribution, DEDUCTION_BASE_LIMIT);
+    const refund = type === "iis2" ? 0 : Math.min(deductibleBase * baseRate, incomeTax);
+    refundsTotal += refund;
+    pendingRefund = refund;
+    rows.push({
+      year,
+      contribution,
+      refund,
+      growth,
+      capital
+    });
+  }
+  const grossCapital = capital;
+  const profit = grossCapital - contributionsTotal - reinvestedTotal;
+  const earlyClose = horizon < minHolding;
+  const yearsShort = Math.max(0, minHolding - horizon);
+  let exitTax;
+  let clawback = 0;
+  if (earlyClose) {
+    exitTax = taxOnGains(Math.max(0, profit), scenario.manualRate);
+    clawback = refundsTotal;
+  } else if (type === "iis3") {
+    const taxableProfit = Math.max(0, profit - IIS3_PROFIT_EXEMPT_LIMIT);
+    exitTax = taxOnGains(taxableProfit, scenario.manualRate);
+  } else if (type === "iis1") {
+    exitTax = taxOnGains(Math.max(0, profit), scenario.manualRate);
+  } else {
+    exitTax = 0;
+  }
+  const cashRefunds = refundsTotal - reinvestedTotal;
+  const net = grossCapital - exitTax + cashRefunds - clawback;
+  const inflation = nonNegative(scenario.inflationPct) / 100;
+  const netReal = net / Math.pow(1 + inflation, horizon);
+  return {
+    type,
+    label: ACCOUNT_LABELS[type],
+    rows,
+    contributions: contributionsTotal,
+    refunds: refundsTotal,
+    profit,
+    grossCapital,
+    exitTax,
+    net,
+    netReal,
+    minHolding,
+    earlyClose,
+    yearsShort,
+    clawback
+  };
+}
+function simulate(type, scenario) {
+  const core = simulateCore(type, scenario, scenario.years);
+  let earlyPenalty = 0;
+  if (core.earlyClose) {
+    const held = simulateCore(type, scenario, core.minHolding);
+    earlyPenalty = Math.max(0, held.net - core.net);
+  }
+  return { ...core, earlyPenalty };
+}
+function compare(scenario) {
+  return {
+    iis3: simulate("iis3", scenario),
+    iis1: simulate("iis1", scenario),
+    iis2: simulate("iis2", scenario)
+  };
+}
+function bestAccount(results) {
+  return ACCOUNT_ORDER.reduce(
+    (best, type) => results[type].net > results[best].net ? type : best
+  );
+}
+var ACCOUNT_ORDER, ACCOUNT_LABELS;
+var init_calc = __esm({
+  "src/lib/calc.ts"() {
+    "use strict";
+    init_rules();
+    ACCOUNT_ORDER = ["iis3", "iis1", "iis2"];
+    ACCOUNT_LABELS = {
+      iis3: "\u0418\u0418\u0421-3",
+      iis1: "\u0422\u0438\u043F \u0410",
+      iis2: "\u0422\u0438\u043F \u0411"
+    };
+  }
+});
+
 // scripts/prerender-entry.tsx
 import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
@@ -109,48 +303,8 @@ function yearOf(iso) {
   return Number.isFinite(year) ? year : 2026;
 }
 
-// src/lib/rules.ts
-var RULES_YEAR = 2026;
-var DEDUCTION_BASE_LIMIT = 4e5;
-var OLD_IIS_CONTRIBUTION_LIMIT = 1e6;
-var IIS3_PROFIT_EXEMPT_LIMIT = 3e7;
-var OLD_IIS_MIN_YEARS = 3;
-var NDFL_BRACKETS = [
-  { upTo: 24e5, rate: 0.13 },
-  { upTo: 5e6, rate: 0.15 },
-  { upTo: 2e7, rate: 0.18 },
-  { upTo: 5e7, rate: 0.2 },
-  { upTo: Infinity, rate: 0.22 }
-];
-function ndfl(taxableIncome) {
-  if (taxableIncome <= 0) return 0;
-  let tax = 0;
-  let previous = 0;
-  for (const bracket of NDFL_BRACKETS) {
-    const slice = Math.min(taxableIncome, bracket.upTo) - previous;
-    if (slice > 0) tax += slice * bracket.rate;
-    if (taxableIncome <= bracket.upTo) break;
-    previous = bracket.upTo;
-  }
-  return tax;
-}
-function marginalRate(taxableIncome) {
-  for (const bracket of NDFL_BRACKETS) {
-    if (taxableIncome <= bracket.upTo) return bracket.rate;
-  }
-  return NDFL_BRACKETS[NDFL_BRACKETS.length - 1].rate;
-}
-function taxOnGains(gain, manualRate) {
-  if (gain <= 0) return 0;
-  if (manualRate && manualRate > 0) return gain * manualRate;
-  const first = Math.min(gain, NDFL_BRACKETS[0].upTo) * NDFL_BRACKETS[0].rate;
-  const rest = Math.max(0, gain - NDFL_BRACKETS[0].upTo) * NDFL_BRACKETS[1].rate;
-  return first + rest;
-}
-function iis3MinYears(openYear) {
-  if (openYear <= 2026) return 5;
-  return Math.min(10, 5 + (openYear - 2026));
-}
+// src/components/Inputs.tsx
+init_rules();
 
 // src/components/ui.tsx
 import {
@@ -1526,6 +1680,7 @@ function Topbar({
 }
 
 // src/components/About.tsx
+init_rules();
 import { useState as useState6 } from "react";
 import { jsx as jsx8, jsxs as jsxs7 } from "react/jsx-runtime";
 var FAQ = [
@@ -1726,126 +1881,8 @@ function Privacy() {
   ] });
 }
 
-// src/lib/calc.ts
-var ACCOUNT_ORDER = ["iis3", "iis1", "iis2"];
-var ACCOUNT_LABELS = {
-  iis3: "\u0418\u0418\u0421-3",
-  iis1: "\u0422\u0438\u043F \u0410",
-  iis2: "\u0422\u0438\u043F \u0411"
-};
-function nonNegative(value) {
-  return Number.isFinite(value) && value > 0 ? value : 0;
-}
-function minHoldingYears(type, openYear) {
-  return type === "iis3" ? iis3MinYears(openYear) : OLD_IIS_MIN_YEARS;
-}
-function simulateCore(type, scenario, years) {
-  const limitContribution = (raw) => type === "iis3" ? nonNegative(raw) : Math.min(nonNegative(raw), OLD_IIS_CONTRIBUTION_LIMIT);
-  const contributionFor = (year) => limitContribution(
-    scenario.contributionMode === "custom" ? scenario.contributions[year - 1] ?? 0 : scenario.annualContribution
-  );
-  const openYear = Number(scenario.openDate.slice(0, 4)) || 2026;
-  const minHolding = minHoldingYears(type, openYear);
-  const rate = nonNegative(scenario.returnPct) / 100;
-  const horizon = Math.max(0, Math.floor(years));
-  const income = nonNegative(scenario.officialIncome);
-  const incomeTax = ndfl(income);
-  const baseRate = scenario.manualRate && scenario.manualRate > 0 ? scenario.manualRate : marginalRate(income);
-  const periods = Math.min(12, Math.max(1, Math.round(scenario.periodsPerYear || 1)));
-  const ratePerPeriod = rate / periods;
-  const rows = [];
-  let capital = 0;
-  let contributionsTotal = 0;
-  let refundsTotal = 0;
-  let reinvestedTotal = 0;
-  let pendingRefund = 0;
-  for (let year = 1; year <= horizon; year += 1) {
-    const contribution = contributionFor(year);
-    if (scenario.reinvestRefunds && pendingRefund > 0) {
-      capital += pendingRefund;
-      reinvestedTotal += pendingRefund;
-    }
-    pendingRefund = 0;
-    const startCapital = capital;
-    capital += contribution;
-    for (let period = 0; period < periods; period += 1) {
-      capital *= 1 + ratePerPeriod;
-    }
-    contributionsTotal += contribution;
-    const growth = capital - startCapital - contribution;
-    const deductibleBase = Math.min(contribution, DEDUCTION_BASE_LIMIT);
-    const refund = type === "iis2" ? 0 : Math.min(deductibleBase * baseRate, incomeTax);
-    refundsTotal += refund;
-    pendingRefund = refund;
-    rows.push({
-      year,
-      contribution,
-      refund,
-      growth,
-      capital
-    });
-  }
-  const grossCapital = capital;
-  const profit = grossCapital - contributionsTotal - reinvestedTotal;
-  const earlyClose = horizon < minHolding;
-  const yearsShort = Math.max(0, minHolding - horizon);
-  let exitTax;
-  let clawback = 0;
-  if (earlyClose) {
-    exitTax = taxOnGains(Math.max(0, profit), scenario.manualRate);
-    clawback = refundsTotal;
-  } else if (type === "iis3") {
-    const taxableProfit = Math.max(0, profit - IIS3_PROFIT_EXEMPT_LIMIT);
-    exitTax = taxOnGains(taxableProfit, scenario.manualRate);
-  } else if (type === "iis1") {
-    exitTax = taxOnGains(Math.max(0, profit), scenario.manualRate);
-  } else {
-    exitTax = 0;
-  }
-  const cashRefunds = refundsTotal - reinvestedTotal;
-  const net = grossCapital - exitTax + cashRefunds - clawback;
-  const inflation = nonNegative(scenario.inflationPct) / 100;
-  const netReal = net / Math.pow(1 + inflation, horizon);
-  return {
-    type,
-    label: ACCOUNT_LABELS[type],
-    rows,
-    contributions: contributionsTotal,
-    refunds: refundsTotal,
-    profit,
-    grossCapital,
-    exitTax,
-    net,
-    netReal,
-    minHolding,
-    earlyClose,
-    yearsShort,
-    clawback
-  };
-}
-function simulate(type, scenario) {
-  const core = simulateCore(type, scenario, scenario.years);
-  let earlyPenalty = 0;
-  if (core.earlyClose) {
-    const held = simulateCore(type, scenario, core.minHolding);
-    earlyPenalty = Math.max(0, held.net - core.net);
-  }
-  return { ...core, earlyPenalty };
-}
-function compare(scenario) {
-  return {
-    iis3: simulate("iis3", scenario),
-    iis1: simulate("iis1", scenario),
-    iis2: simulate("iis2", scenario)
-  };
-}
-function bestAccount(results) {
-  return ACCOUNT_ORDER.reduce(
-    (best, type) => results[type].net > results[best].net ? type : best
-  );
-}
-
 // src/lib/pdf.ts
+init_calc();
 var A4 = { width: 595.28, height: 841.89 };
 var MARGIN = 42;
 var INK = { r: 0.067, g: 0.067, b: 0.067 };
@@ -1889,7 +1926,7 @@ function wrap(font, value, size, width) {
   if (line) lines.push(line);
   return lines;
 }
-async function buildPdf(input) {
+async function createPdfDoc() {
   const [{ PDFDocument, rgb: makeRgb }, fontkit] = await Promise.all([
     import("pdf-lib"),
     import("@pdf-lib/fontkit")
@@ -1898,13 +1935,17 @@ async function buildPdf(input) {
   doc.registerFontkit(fontkit.default ?? fontkit);
   toColor = (color) => makeRgb(color.r, color.g, color.b);
   const load = async (file) => {
-    const bytes2 = await fetch(`/fonts/${file}`).then((response) => response.arrayBuffer());
-    return doc.embedFont(bytes2, { subset: true });
+    const bytes = await fetch(`/fonts/${file}`).then((response) => response.arrayBuffer());
+    return doc.embedFont(bytes, { subset: false });
   };
   const regular = await load("sbsans-regular.otf");
   const semibold = await load("sbsans-semibold.otf");
   const bold = await load("sbsans-bold.otf");
-  const ctx = { doc, page: null, y: 0, regular, semibold, bold };
+  return { doc, page: null, y: 0, regular, semibold, bold };
+}
+async function buildPdf(input) {
+  const ctx = await createPdfDoc();
+  const { doc, regular, semibold, bold } = ctx;
   newPage(ctx);
   const width = A4.width - MARGIN * 2;
   const draw = (value, opts = {}) => text(ctx, value, opts);
@@ -2210,6 +2251,7 @@ function YearTable({
 }
 
 // src/components/Compare.tsx
+init_calc();
 import { jsx as jsx12, jsxs as jsxs11 } from "react/jsx-runtime";
 var SHORT_NOTE = {
   iis3: "\u0418\u0418\u0421-3: \u043E\u0431\u0430 \u0432\u044B\u0447\u0435\u0442\u0430\xA0\u2014 \u0432\u0437\u043D\u043E\u0441 \u0438\xA0\u0434\u043E\u0445\u043E\u0434. \u0414\u0435\u0440\u0436\u0430\u0442\u044C 5\u201310\u202F\u043B\u0435\u0442",
@@ -2284,6 +2326,7 @@ function Compare({ results, best, onPick }) {
 }
 
 // src/components/Rules.tsx
+init_rules();
 import { jsx as jsx13, jsxs as jsxs12 } from "react/jsx-runtime";
 function Rules({ openYear }) {
   const minYears = iis3MinYears(openYear);
@@ -2400,6 +2443,9 @@ function Rules({ openYear }) {
     ] })
   ] });
 }
+
+// src/App.tsx
+init_calc();
 
 // src/lib/url.ts
 var DEFAULTS = {
@@ -2593,7 +2639,7 @@ function App() {
   }, []);
   const shareUrl = () => window.location.origin + window.location.pathname + writeState(state);
   const updatedLabel = useMemo4(() => {
-    const stamp = /* @__PURE__ */ new Date("2026-11-28T14:56:18.470Z");
+    const stamp = /* @__PURE__ */ new Date("2026-11-28T15:24:49.877Z");
     const date = new Intl.DateTimeFormat("ru-RU", {
       timeZone: "Europe/Moscow",
       day: "numeric",
@@ -2892,9 +2938,10 @@ ${body}`], { type: "text/csv;charset=utf-8" });
 }
 
 // src/pages/Pds.tsx
-import { useMemo as useMemo5, useRef as useRef6, useState as useState9 } from "react";
+import { useEffect as useEffect8, useMemo as useMemo5, useRef as useRef6, useState as useState9 } from "react";
 
 // src/lib/pds.ts
+init_rules();
 var PDS_RULES = {
   /** Потолок господдержки, ₽ в год */
   cofinancingMax: 36e3,
@@ -3041,7 +3088,270 @@ var PDS_DEFAULTS = {
   payoutType: "term10"
 };
 
+// src/lib/pds-pdf.ts
+async function buildPdsPdf(scenario) {
+  const result = simulatePds(scenario);
+  const ctx = await createPdfDoc();
+  const { doc, regular, semibold, bold } = ctx;
+  newPage(ctx);
+  const width = A4.width - MARGIN * 2;
+  const draw = (value, opts = {}) => text(ctx, value, opts);
+  draw("\u0422\u0420\u0418\u0418\u0421", { size: 22, font: bold, gap: 2 });
+  draw("\u041A\u0430\u043B\u044C\u043A\u0443\u043B\u044F\u0442\u043E\u0440 \u041F\u0414\u0421", { size: 10, color: MUTED, gap: 14 });
+  const rate = cofinancingRate(scenario.monthlyIncome);
+  const params = [
+    `${scenario.gender === "f" ? "\u0436\u0435\u043D\u0449\u0438\u043D\u0430" : "\u043C\u0443\u0436\u0447\u0438\u043D\u0430"}, ${scenario.age} \u043B\u0435\u0442`,
+    `\u0434\u043E\u0445\u043E\u0434 ${rub(scenario.monthlyIncome)} \u0432\xA0\u043C\u0435\u0441\u044F\u0446`,
+    `\u0432\u0437\u043D\u043E\u0441 ${rub(scenario.annualContribution)} \u0432\xA0\u0433\u043E\u0434, ${scenario.contributionYears} ${yearsWord(scenario.contributionYears)}`,
+    `\u0434\u0435\u0440\u0436\u0438\u043C ${scenario.holdingYears} ${yearsWord(scenario.holdingYears)}`,
+    `\u0434\u043E\u0445\u043E\u0434\u043D\u043E\u0441\u0442\u044C ${scenario.returnPct}%`,
+    `\u0438\u043D\u0444\u043B\u044F\u0446\u0438\u044F ${scenario.inflationPct}%`
+  ].join(" \xB7 ");
+  for (const line of wrap(regular, params, 9, width)) {
+    draw(line, { size: 9, color: MUTED, gap: 2 });
+  }
+  ctx.y -= 10;
+  draw("\u041D\u0430 \u0441\u0447\u0451\u0442\u0435 \u043A\xA0\u0432\u044B\u043F\u043B\u0430\u0442\u0430\u043C", { size: 9, color: MUTED, gap: 4 });
+  draw(rub(result.capital), { size: 26, font: bold, gap: 4 });
+  draw(`\u041D\u0430 \u0440\u0443\u043A\u0438 \u0432\xA0\u0441\u0435\u0433\u043E\u0434\u043D\u044F\u0448\u043D\u0438\u0445 \u0446\u0435\u043D\u0430\u0445\xA0\u2014 ${compactRub(result.netReal)}`, {
+    size: 10,
+    color: MUTED,
+    gap: 16
+  });
+  const stats = [
+    ["\u0413\u043E\u0441\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", rub(result.cofinancing)],
+    ["\u0412\u044B\u0447\u0435\u0442 \u0437\u0430\xA0\u0441\u0440\u043E\u043A", rub(result.refunds)],
+    ["\u041D\u0430\u043B\u043E\u0433 \u043F\u0440\u0438\xA0\u0432\u044B\u043F\u043B\u0430\u0442\u0430\u0445", rub(result.exitTax)],
+    ["\u0412\u044B\u043F\u043B\u0430\u0442\u0430", scenario.payoutType === "lump" ? rub(result.payoutMonthly) : `${rub(Math.round(result.payoutMonthly))} \u0432\xA0\u043C\u0435\u0441\u044F\u0446`]
+  ];
+  for (const [label, value] of stats) {
+    draw(`${label}: ${value}`, { size: 11, font: semibold, gap: 7 });
+  }
+  const notes = [
+    `\u043A\u043E\u044D\u0444\u0444\u0438\u0446\u0438\u0435\u043D\u0442 \u0441\u043E\u0444\u0438\u043D\u0430\u043D\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u044F ${rate === 1 ? "1:1" : rate === 0.5 ? "1:2" : "1:4"}`,
+    `\u0432\u0430\u0440\u0438\u0430\u043D\u0442 \u0432\u044B\u043F\u043B\u0430\u0442\u044B\xA0\u2014 ${PAYOUT_LABELS[scenario.payoutType]}`,
+    `\u043F\u0440\u0430\u0432\u043E \u043D\u0430\xA0\u0432\u044B\u043F\u043B\u0430\u0442\u044B\xA0\u2014 ${result.payoutAge} \u043B\u0435\u0442 \u0438\u043B\u0438\xA015\u202F\u043B\u0435\u0442 \u0434\u043E\u0433\u043E\u0432\u043E\u0440\u0430`
+  ].join(" \xB7 ");
+  for (const line of wrap(regular, notes, 9, width)) {
+    draw(line, { size: 9, color: MUTED, gap: 2 });
+  }
+  ctx.y -= 12;
+  draw("\u0420\u0430\u0441\u0447\u0451\u0442 \u043F\u043E\xA0\u0433\u043E\u0434\u0430\u043C", { size: 13, font: bold, gap: 10 });
+  const columns = [
+    { title: "\u0413\u043E\u0434", width: 44, align: "left" },
+    { title: "\u0412\u0437\u043D\u043E\u0441", width: 86, align: "right" },
+    { title: "\u0413\u043E\u0441\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", width: 100, align: "right" },
+    { title: "\u0412\u044B\u0447\u0435\u0442", width: 80, align: "right" },
+    { title: "\u0414\u043E\u0445\u043E\u0434", width: 90, align: "right" },
+    { title: "\u041A\u0430\u043F\u0438\u0442\u0430\u043B", width: 110, align: "right" }
+  ];
+  const drawRow = (values, options = {}) => {
+    const font = options.header || options.total ? semibold : regular;
+    const size = 9;
+    if (ctx.y < MARGIN + 24) newPage(ctx);
+    let x = MARGIN;
+    for (let index = 0; index < columns.length; index += 1) {
+      const column = columns[index];
+      const value = values[index];
+      const textWidth = font.widthOfTextAtSize(value, size);
+      const offset = column.align === "right" ? column.width - textWidth : 0;
+      ctx.page.drawText(value, {
+        x: x + offset,
+        y: ctx.y - size,
+        size,
+        font,
+        color: rgbOf(options.header ? MUTED : INK)
+      });
+      x += column.width;
+    }
+    ctx.y -= size + 6;
+    if (options.header) {
+      ctx.page.drawLine({
+        start: { x: MARGIN, y: ctx.y + 3 },
+        end: { x: A4.width - MARGIN, y: ctx.y + 3 },
+        thickness: 0.7,
+        color: rgbOf(LIGHT)
+      });
+      ctx.y -= 4;
+    }
+  };
+  drawRow(columns.map((column) => column.title), { header: true });
+  for (const row of result.rows) {
+    drawRow([
+      String(row.year),
+      rub(row.contribution),
+      row.cofinancing > 0 ? rub(row.cofinancing) : "\u2014",
+      row.refund > 0 ? rub(row.refund) : "\u2014",
+      rub(row.growth),
+      rub(row.capital)
+    ]);
+  }
+  drawRow(
+    [
+      "\u0418\u0442\u043E\u0433\u043E",
+      rub(result.contributions),
+      rub(result.cofinancing),
+      rub(result.refunds),
+      rub(result.profit - result.cofinancing),
+      rub(result.capital)
+    ],
+    { total: true }
+  );
+  ctx.y -= 16;
+  draw("\u0421\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u0435 \u0441\xA0\u0418\u0418\u0421-3", { size: 13, font: bold, gap: 8 });
+  const contributions = Array.from(
+    { length: scenario.holdingYears },
+    (_, index) => index < scenario.contributionYears ? scenario.annualContribution : 0
+  );
+  const { simulate: simulate2 } = await Promise.resolve().then(() => (init_calc(), calc_exports));
+  const iis = simulate2("iis3", {
+    annualContribution: scenario.annualContribution,
+    contributionMode: "custom",
+    contributions,
+    years: scenario.holdingYears,
+    returnPct: scenario.returnPct,
+    inflationPct: scenario.inflationPct,
+    officialIncome: scenario.monthlyIncome * 12,
+    reinvestRefunds: scenario.reinvestRefunds,
+    openDate: "2026-01-01",
+    periodsPerYear: 1,
+    manualRate: null
+  });
+  draw(`\u041F\u0414\u0421: ${rub(result.net)} \u2014 \u0434\u0435\u043D\u044C\u0433\u0438 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u0447\u0435\u0440\u0435\u0437\xA015\u202F\u043B\u0435\u0442 \u0438\u043B\u0438\xA0\u0432 ${result.payoutAge} \u043B\u0435\u0442`, {
+    size: 10,
+    gap: 5
+  });
+  draw(`\u0418\u0418\u0421-3: ${rub(iis.net)} \u2014 \u0441\u0447\u0451\u0442 \u043C\u043E\u0436\u043D\u043E \u0437\u0430\u043A\u0440\u044B\u0442\u044C \u0447\u0435\u0440\u0435\u0437 ${iis.minHolding} ${yearsWord(iis.minHolding)}`, {
+    size: 10,
+    gap: 5
+  });
+  draw(
+    result.net >= iis.net ? `\u0420\u0430\u0437\u043D\u0438\u0446\u0430 ${rub(result.net - iis.net)} \u0432\xA0\u043F\u043E\u043B\u044C\u0437\u0443 \u041F\u0414\u0421` : `\u0420\u0430\u0437\u043D\u0438\u0446\u0430 ${rub(iis.net - result.net)} \u0432\xA0\u043F\u043E\u043B\u044C\u0437\u0443 \u0418\u0418\u0421-3`,
+    { size: 10, color: MUTED, gap: 14 }
+  );
+  draw("\u0427\u0442\u043E \u0443\u0447\u0435\u0441\u0442\u044C", { size: 13, font: bold, gap: 8 });
+  const facts = [
+    `\u0441\u043E\u0444\u0438\u043D\u0430\u043D\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435\xA0\u2014 \u0434\u043E ${rub(PDS_RULES.cofinancingMax)} \u0432\xA0\u0433\u043E\u0434, \u0434\u0435\u0441\u044F\u0442\u044C \u043B\u0435\u0442, \u043F\u0440\u0438\xA0\u0432\u0437\u043D\u043E\u0441\u0430\u0445 \u043E\u0442 ${rub(PDS_RULES.cofinancingMinContribution)} \u0432\xA0\u0433\u043E\u0434`,
+    `\u0432\u044B\u0447\u0435\u0442\xA0\u2014 \u0441\xA0\u043B\u0438\u0447\u043D\u044B\u0445 \u0432\u0437\u043D\u043E\u0441\u043E\u0432 \u0434\u043E\xA0400 000\u202F\u20BD \u0432\xA0\u0433\u043E\u0434, \u043B\u0438\u043C\u0438\u0442 \u043E\u0431\u0449\u0438\u0439 \u0441\xA0\u0418\u0418\u0421-3 \u0438\xA0\u041D\u041F\u041E`,
+    `\u0434\u043E\u0445\u043E\u0434 \u043F\u0440\u0438\xA0\u0432\u044B\u043F\u043B\u0430\u0442\u0430\u0445 \u043E\u0441\u0432\u043E\u0431\u043E\u0436\u0434\u0451\u043D \u043E\u0442\xA0\u041D\u0414\u0424\u041B \u0432\xA0\u043F\u0440\u0435\u0434\u0435\u043B\u0430\u0445 30\u202F\u043C\u043B\u043D \u20BD \u043F\u0440\u0438\xA0\u0432\u044B\u043F\u043B\u0430\u0442\u0430\u0445 \u043D\u0435\xA0\u0440\u0430\u043D\u044C\u0448\u0435 10\u202F\u043B\u0435\u0442`,
+    `\u0433\u0430\u0440\u0430\u043D\u0442\u0438\u044F \u0410\u0421\u0412\xA0\u2014 2,8\u202F\u043C\u043B\u043D \u20BD, \u043F\u043B\u044E\u0441 \u0441\u043E\u0444\u0438\u043D\u0430\u043D\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435 \u0438\xA0\u043F\u0435\u0440\u0435\u0432\u0435\u0434\u0451\u043D\u043D\u044B\u0435 \u043D\u0430\u043A\u043E\u043F\u043B\u0435\u043D\u0438\u044F`,
+    `\u043F\u0440\u0438\xA0\u0434\u043E\u0441\u0440\u043E\u0447\u043D\u043E\u043C \u0440\u0430\u0441\u0442\u043E\u0440\u0436\u0435\u043D\u0438\u0438 \u0444\u043E\u043D\u0434 \u0443\u0434\u0435\u0440\u0436\u0438\u0442 \u041D\u0414\u0424\u041B \u0441\xA0\u0434\u043E\u0445\u043E\u0434\u0430 \u0438\xA0\u0441\xA0\u0432\u0437\u043D\u043E\u0441\u043E\u0432, \u043F\u043E\xA0\u043A\u043E\u0442\u043E\u0440\u044B\u043C \u043F\u043E\u043B\u0443\u0447\u0430\u043B\u0438 \u0432\u044B\u0447\u0435\u0442`
+  ];
+  for (const fact of facts) {
+    for (const line of wrap(regular, `\u2014 ${fact}`, 9, width)) {
+      draw(line, { size: 9, color: MUTED, gap: 3 });
+    }
+  }
+  ctx.y -= 10;
+  for (const line of wrap(
+    regular,
+    "\u041F\u0440\u0430\u0432\u0438\u043B\u0430 2026\u202F\u0433\u043E\u0434\u0430. \u0420\u0430\u0441\u0447\u0451\u0442 \u043D\u0435\xA0\u0443\u0447\u0438\u0442\u044B\u0432\u0430\u0435\u0442 \u043A\u043E\u043C\u0438\u0441\u0441\u0438\u0438 \u0444\u043E\u043D\u0434\u0430 \u0438\xA0\u0438\u043D\u0434\u0438\u0432\u0438\u0434\u0443\u0430\u043B\u044C\u043D\u044B\u0435 \u0443\u0441\u043B\u043E\u0432\u0438\u044F \u0434\u043E\u0433\u043E\u0432\u043E\u0440\u0430. \u041D\u0435 \u0438\u043D\u0432\u0435\u0441\u0442\u0438\u0446\u0438\u043E\u043D\u043D\u0430\u044F \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u044F",
+    8,
+    width
+  )) {
+    draw(line, { size: 8, color: MUTED, gap: 4 });
+  }
+  const bytes = await doc.save({ useObjectStreams: false });
+  return new Blob([bytes], { type: "application/pdf" });
+}
+function downloadPdsPdf(scenario) {
+  buildPdsPdf(scenario).then((blob) => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `triis-pds-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.pdf`;
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+}
+
+// src/lib/pds-url.ts
+var KEYS = {
+  gender: "g",
+  age: "age",
+  monthlyIncome: "d",
+  annualContribution: "c",
+  contributionYears: "cy",
+  holdingYears: "hy",
+  returnPct: "r",
+  inflationPct: "i",
+  reinvestRefunds: "rr",
+  iis3Contribution: "i3",
+  ownContract: "oc",
+  fewContracts: "fc",
+  useOps: "ops",
+  opsAmount: "opsSum",
+  payoutType: "p"
+};
+var PAYOUT_TYPES = ["term1", "term5", "term10", "lifetime", "lump"];
+function writePdsState(scenario) {
+  const params = new URLSearchParams();
+  params.set(KEYS.gender, scenario.gender);
+  params.set(KEYS.age, String(scenario.age));
+  params.set(KEYS.monthlyIncome, String(Math.round(scenario.monthlyIncome)));
+  params.set(KEYS.annualContribution, String(Math.round(scenario.annualContribution)));
+  params.set(KEYS.contributionYears, String(scenario.contributionYears));
+  params.set(KEYS.holdingYears, String(scenario.holdingYears));
+  params.set(KEYS.returnPct, String(scenario.returnPct));
+  params.set(KEYS.inflationPct, String(scenario.inflationPct));
+  params.set(KEYS.reinvestRefunds, scenario.reinvestRefunds ? "1" : "0");
+  params.set(KEYS.iis3Contribution, String(Math.round(scenario.iis3Contribution)));
+  params.set(KEYS.ownContract, scenario.ownContract ? "1" : "0");
+  params.set(KEYS.fewContracts, scenario.fewContracts ? "1" : "0");
+  params.set(KEYS.useOps, scenario.useOps ? "1" : "0");
+  params.set(KEYS.opsAmount, String(Math.round(scenario.opsAmount)));
+  params.set(KEYS.payoutType, scenario.payoutType);
+  return `#${params.toString()}`;
+}
+function number(params, key, fallback) {
+  const raw = params.get(key);
+  if (raw === null) return fallback;
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : fallback;
+}
+function flag(params, key, fallback) {
+  const raw = params.get(key);
+  if (raw === null) return fallback;
+  return raw === "1" || raw === "true";
+}
+function readPdsState(source) {
+  const params = new URLSearchParams(source.replace(/^#/, ""));
+  const payout = params.get(KEYS.payoutType);
+  const gender = params.get(KEYS.gender);
+  return {
+    gender: gender === "f" ? "f" : "m",
+    age: Math.min(90, Math.max(18, number(params, KEYS.age, PDS_DEFAULTS.age))),
+    monthlyIncome: Math.max(0, number(params, KEYS.monthlyIncome, PDS_DEFAULTS.monthlyIncome)),
+    annualContribution: Math.max(
+      0,
+      number(params, KEYS.annualContribution, PDS_DEFAULTS.annualContribution)
+    ),
+    contributionYears: Math.min(
+      40,
+      Math.max(1, number(params, KEYS.contributionYears, PDS_DEFAULTS.contributionYears))
+    ),
+    holdingYears: Math.min(
+      45,
+      Math.max(1, number(params, KEYS.holdingYears, PDS_DEFAULTS.holdingYears))
+    ),
+    returnPct: Math.max(0, number(params, KEYS.returnPct, PDS_DEFAULTS.returnPct)),
+    inflationPct: Math.max(0, number(params, KEYS.inflationPct, PDS_DEFAULTS.inflationPct)),
+    reinvestRefunds: flag(params, KEYS.reinvestRefunds, PDS_DEFAULTS.reinvestRefunds),
+    iis3Contribution: Math.max(
+      0,
+      number(params, KEYS.iis3Contribution, PDS_DEFAULTS.iis3Contribution)
+    ),
+    ownContract: flag(params, KEYS.ownContract, PDS_DEFAULTS.ownContract),
+    fewContracts: flag(params, KEYS.fewContracts, PDS_DEFAULTS.fewContracts),
+    useOps: flag(params, KEYS.useOps, PDS_DEFAULTS.useOps),
+    opsAmount: Math.max(0, number(params, KEYS.opsAmount, PDS_DEFAULTS.opsAmount)),
+    payoutType: PAYOUT_TYPES.includes(payout) ? payout : PDS_DEFAULTS.payoutType
+  };
+}
+
 // src/pages/Pds.tsx
+init_rules();
+init_calc();
 import { jsx as jsx15, jsxs as jsxs14 } from "react/jsx-runtime";
 var PDS_FAQ = [
   {
@@ -3135,16 +3445,36 @@ function Param2({
     hint ? /* @__PURE__ */ jsx15("span", { className: "param__hint", children: hint }) : null
   ] });
 }
+var STATE_KEY2 = "triis:pds";
 function Pds({ initialTab = "params" }) {
-  const [scenario, setScenario] = useState9(PDS_DEFAULTS);
+  const [scenario, setScenario] = useState9(() => {
+    const fromLink = window.location.hash;
+    const saved = typeof sessionStorage === "undefined" ? "" : sessionStorage.getItem(STATE_KEY2) ?? "";
+    return readPdsState(fromLink || saved);
+  });
+  const [toast, setToast] = useState9(null);
   const [tab, setTab] = useState9(initialTab);
   const [openFaq, setOpenFaq] = useState9(0);
   const tabsRef = useRef6(null);
   const thumb = useSlidingThumb(tabsRef, ".segmented__item.is-active", [tab]);
   const patch = (next) => setScenario((current) => ({ ...current, ...next }));
+  useEffect8(() => {
+    try {
+      sessionStorage.setItem(STATE_KEY2, writePdsState(scenario).slice(1));
+    } catch {
+    }
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, [scenario]);
+  useEffect8(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 2400);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
   const result = useMemo5(() => simulatePds(scenario), [scenario]);
   const updatedLabel = useMemo5(() => {
-    const stamp = /* @__PURE__ */ new Date("2026-11-28T14:56:18.470Z");
+    const stamp = /* @__PURE__ */ new Date("2026-11-28T15:24:49.877Z");
     const date = new Intl.DateTimeFormat("ru-RU", {
       timeZone: "Europe/Moscow",
       day: "numeric",
@@ -3817,10 +4147,34 @@ function Pds({ initialTab = "params" }) {
               PDS_RULES.payoutYears,
               " \u043B\u0435\u0442"
             ] })
+          ] }),
+          /* @__PURE__ */ jsxs14("div", { className: "actions", children: [
+            /* @__PURE__ */ jsx15(
+              CopyButton,
+              {
+                text: window.location.origin + window.location.pathname + writePdsState(scenario),
+                label: "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F \u0440\u0430\u0441\u0447\u0451\u0442\u043E\u043C",
+                copiedLabel: "\u0421\u0441\u044B\u043B\u043A\u0430 \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u0430",
+                onResult: (ok) => {
+                  if (!ok) setToast("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435\xA0\u0434\u0430\u043B \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C\xA0\u2014 \u0432\u044B\u0434\u0435\u043B\u0438\u0442\u0435 \u0430\u0434\u0440\u0435\u0441 \u0432\u0440\u0443\u0447\u043D\u0443\u044E");
+                }
+              }
+            ),
+            /* @__PURE__ */ jsx15(
+              "button",
+              {
+                type: "button",
+                className: "btn btn--ghost",
+                onClick: () => downloadPdsPdf(scenario),
+                title: "\u0413\u043E\u0442\u043E\u0432\u044B\u0439 PDF \u0441\xA0\u0440\u0430\u0441\u0447\u0451\u0442\u043E\u043C \u0438\xA0\u0442\u0430\u0431\u043B\u0438\u0446\u0435\u0439 \u043F\u043E\xA0\u0433\u043E\u0434\u0430\u043C",
+                children: "\u0421\u043A\u0430\u0447\u0430\u0442\u044C PDF"
+              }
+            )
           ] })
         ] }) })
       ] })
     ] }),
+    toast ? /* @__PURE__ */ jsx15("div", { className: "toast", role: "status", children: toast }) : null,
     /* @__PURE__ */ jsxs14("footer", { className: "footer", children: [
       /* @__PURE__ */ jsxs14("div", { className: "footer__top", children: [
         /* @__PURE__ */ jsx15(LikeButton, { hint: "\u0415\u0441\u043B\u0438 \u0431\u044B\u043B\u043E \u043F\u043E\u043B\u0435\u0437\u043D\u043E, \u043F\u043E\u0441\u0442\u0430\u0432\u044C \u043B\u0430\u0439\u043A" }),
