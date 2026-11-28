@@ -857,6 +857,13 @@ const metrics = (page) =>
       el.querySelector("dt")?.textContent?.replace(/[\u00A0\u202F]/g, " ").trim(),
     ),
     rollingStats: [...document.querySelectorAll(".stat dd")].filter((el) => el.querySelector(".roll")).length,
+    unitStyle: (() => {
+      const unit = document.querySelector(".stat__unit");
+      if (!unit) return null;
+      const dd = getComputedStyle(unit.closest("dd"));
+      const cs = getComputedStyle(unit);
+      return { size: cs.fontSize, weight: cs.fontWeight, color: cs.color, ddSize: dd.fontSize, ddWeight: dd.fontWeight, ddColor: dd.color };
+    })(),
     linkHome: document.querySelector('.topbar__nav a[href="/"]') !== null,
     asideSticky: (() => {
       const aside = document.querySelector(".pds__layout .layout__aside");
@@ -891,6 +898,16 @@ const metrics = (page) =>
   } else if (!/SB Sans Interface/.test(pdsStart.font)) {
     fail(`страница ПДС: шрифт не из системы — ${pdsStart.font}`);
   } else ok(`страница ПДС: ${pdsStart.rows} строк, итог липкий, шрифт системный`);
+
+  const unit = pdsStart.unitStyle;
+  if (
+    !unit ||
+    unit.size !== unit.ddSize ||
+    unit.weight !== unit.ddWeight ||
+    unit.color !== unit.ddColor
+  ) {
+    fail(`«/ мес» не как число: ${JSON.stringify(unit)}`);
+  } else ok(`«/ мес» того же кегля и цвета, что число (${unit.size}, ${unit.color})`);
 
   // вкладка «Сравнение»: карточки, таблица и переход на калькулятор ИИС-3
   await page.evaluate(() => {
