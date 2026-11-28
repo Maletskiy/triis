@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Inputs from "./components/Inputs";
-import Summary, { collectWarnings } from "./components/Summary";
+import Summary from "./components/Summary";
 import LikeButton from "./components/LikeButton";
 import Topbar from "./components/Topbar";
 import Privacy from "./pages/Privacy";
@@ -13,14 +13,12 @@ import {
   AnimatedHeight,
   PageHead,
   CopyButton,
-  RollingNumber,
   Section,
-  Sheet,
   useSlidingThumb,
 } from "./components/ui";
 import { bestAccount, compare } from "./lib/calc";
 import type { AccountType, Scenario } from "./lib/calc";
-import { compactRub, rub, yearsWord } from "./lib/format";
+import { rub, yearsWord } from "./lib/format";
 import { formatHuman, yearOf } from "./lib/dates";
 import { readState, writeState } from "./lib/url";
 import type { AppState } from "./lib/url";
@@ -52,8 +50,6 @@ export default function App({ initialTab = "params" }: { initialTab?: Tab } = {}
   });
   const [tab, setTab] = useState<Tab>(initialTab);
   const [toast, setToast] = useState<{ text: string; visible: boolean } | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [barVisible, setBarVisible] = useState(false);
 
   const toastTimer = useRef<number | null>(null);
   const isNarrow = useMediaQuery("(max-width: 1024px)");
@@ -65,7 +61,6 @@ export default function App({ initialTab = "params" }: { initialTab?: Tab } = {}
   const results = useMemo(() => compare(state.scenario), [state.scenario]);
   const best = useMemo(() => bestAccount(results), [results]);
   const active = results[state.account];
-  const warnings = collectWarnings(active, state.scenario);
 
   // Состояние живёт в памяти вкладки, а адрес остаётся чистым: ни сервер, ни счётчики
   // не видят ни сумм, ни ставок. Ссылкой делимся по кнопке — там параметры добавляются.
@@ -79,32 +74,6 @@ export default function App({ initialTab = "params" }: { initialTab?: Tab } = {}
       window.history.replaceState(null, "", window.location.pathname);
     }
   }, [state]);
-
-  // Нижняя плашка нужна, только когда блок с итогом ушёл за верх экрана.
-  // На мобиле итог стоит сверху, на десктопе — в правой колонке, поэтому
-  // следим за тем блоком, который сейчас реально виден.
-  useEffect(() => {
-    const query = window.matchMedia("(max-width: 900px)");
-    let observer: IntersectionObserver | null = null;
-
-    const watch = () => {
-      observer?.disconnect();
-      const el = query.matches ? mobileSummaryRef.current : desktopSummaryRef.current;
-      if (!el) return;
-      observer = new IntersectionObserver(
-        ([entry]) => setBarVisible(!entry.isIntersecting && entry.boundingClientRect.top < 0),
-        { rootMargin: "0px 0px -4px 0px" },
-      );
-      observer.observe(el);
-    };
-
-    watch();
-    query.addEventListener("change", watch);
-    return () => {
-      query.removeEventListener("change", watch);
-      observer?.disconnect();
-    };
-  }, []);
 
   useEffect(() => {
     return () => {
@@ -390,97 +359,7 @@ export default function App({ initialTab = "params" }: { initialTab?: Tab } = {}
         </div>
       </footer>
 
-      <div className="bar-dock">
 
-      <div className={"bar" + (barVisible ? " is-visible" : "")} aria-hidden={!barVisible}>
-        <div className="bar__value">
-          <span className="bar__label">на руки</span>
-          <span className="bar__number">
-            <RollingNumber value={active.net} format={(n) => compactRub(n)} />
-          </span>
-        </div>
-        <div className="bar__actions">
-          <button
-            type="button"
-            className="btn btn--ghost bar__pdf"
-            onClick={handlePdf}
-            title="Готовый PDF с расчётом и таблицей по годам"
-          >
-            Скачать PDF
-          </button>
-          <button
-            type="button"
-            className="btn btn--ghost bar__info"
-            onClick={() => setSheetOpen(true)}
-            aria-label="Детали расчёта"
-            title="Детали расчёта"
-            tabIndex={barVisible ? 0 : -1}
-          >
-            <span className="bar__info-icon" aria-hidden="true">
-              i
-            </span>
-            <span className="bar__info-text">Детали</span>
-          </button>
-          <CopyButton
-            text={shareUrl()}
-            label="Ссылка"
-            copiedLabel="Готово"
-            onResult={(ok) => {
-              if (!ok) flash("Не удалось скопировать ссылку");
-            }}
-          />
-        </div>
-      </div>
-      </div>
-
-      <Sheet open={sheetOpen} title="Коротко о расчёте" onClose={() => setSheetOpen(false)}>
-        <div className="sheet-summary">
-          <div className="sheet-summary__hero">
-            <span className="sheet-summary__label">На руки</span>
-            <span className="sheet-summary__value">
-              <RollingNumber value={active.net} format={(n) => rub(n)} />
-            </span>
-          </div>
-          <ul className="sheet-summary__list">
-            <li>
-              <span>Вычеты за срок</span>
-              <b>
-                <RollingNumber value={active.refunds} format={(n) => rub(n)} />
-              </b>
-            </li>
-            <li>
-              <span>Капитал на счёте</span>
-              <b>
-                <RollingNumber value={active.grossCapital} format={(n) => rub(n)} />
-              </b>
-            </li>
-            <li>
-              <span>Налог при закрытии</span>
-              <b>
-                <RollingNumber value={active.exitTax} format={(n) => rub(n)} />
-              </b>
-            </li>
-            <li>
-              <span>В ценах сегодня</span>
-              <b>
-                <RollingNumber value={active.netReal} format={(n) => rub(n)} />
-              </b>
-            </li>
-          </ul>
-          {warnings.length > 0 && (
-            <div className="sheet-summary__warnings">
-              {warnings.map((warning) => (
-                <p key={warning.text} className={"callout callout--" + warning.tone}>
-                  <span className="callout__text">{warning.text}</span>
-                </p>
-              ))}
-            </div>
-          )}
-          <button type="button" className="btn btn--primary btn--wide" onClick={() => setSheetOpen(false)}>
-            Понятно
-          </button>
-        </div>
-      </Sheet>
 
       {toast && (
         <div className={"toast" + (toast.visible ? " is-visible" : "")} role="status">

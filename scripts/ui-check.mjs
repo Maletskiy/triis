@@ -1409,46 +1409,15 @@ const metrics = (page) =>
   if (m.docWidth > m.innerWidth + 1) fail(`мобильное переполнение: ${m.docWidth} > ${m.innerWidth}`);
   else ok(`мобильный: без переполнения (${m.docWidth} ≤ ${m.innerWidth})`);
 
-  const dockState = await page.evaluate(() => ({
+  const dockGone = await page.evaluate(() => ({
     hasToTop: !!document.querySelector(".to-top"),
-    barWidth: Math.round(document.querySelector(".bar").getBoundingClientRect().width),
-    viewport: window.innerWidth,
+    hasBar: !!document.querySelector(".bar, .bar-dock"),
+    hasSheet: !!document.querySelector(".sheet"),
+    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
   }));
-  if (dockState.hasToTop) fail(`на мобиле осталась кнопка «наверх»: ${JSON.stringify(dockState)}`);
-  else ok(`на мобиле кнопки «наверх» нет, плашка ${dockState.barWidth} из ${dockState.viewport} px`);
-
-  const barBefore = await page.$eval(".bar", (el) => el.className);
-  if (barBefore.includes("is-visible")) fail("плашка видна до скролла");
-  else ok("плашка скрыта в начале страницы");
-
-  const heroBottom = await page.$eval(".layout__summary-mobile", (el) => el.getBoundingClientRect().bottom + window.scrollY);
-  await page.evaluate((y) => window.scrollTo(0, y + 220), heroBottom);
-  await new Promise((r) => setTimeout(r, 700));
-  const barAfter = await page.$eval(".bar", (el) => ({
-    className: el.className,
-    rect: el.getBoundingClientRect().toJSON(),
-    opacity: getComputedStyle(el).opacity,
-  }));
-  if (!barAfter.className.includes("is-visible")) fail("плашка не выехала при скролле");
-  else ok(`плашка выехала при скролле (opacity ${barAfter.opacity})`);
-
-  // шторка «Детали»
-  await page.evaluate(() => {
-    const btn = [...document.querySelectorAll(".bar .btn")].find((el) =>
-      norm(el.textContent).includes("Детали"),
-    );
-    btn?.click();
-  });
-  await page.waitForSelector(".sheet__panel");
-  await new Promise((r) => setTimeout(r, 350));
-  ok("шторка с деталями открывается");
-  await page.screenshot({ path: `${SHOTS}mobile-sheet.png`, fullPage: false });
-
-  await page.evaluate(() => document.querySelector(".sheet__close")?.click());
-  await new Promise((r) => setTimeout(r, 400));
-  const sheetGone = await page.$(".sheet");
-  if (sheetGone) fail("шторка не закрылась");
-  else ok("шторка закрывается");
+  if (dockGone.hasToTop || dockGone.hasBar || dockGone.hasSheet) {
+    fail(`на мобиле остались удалённые блоки: ${JSON.stringify(dockGone)}`);
+  } else ok("на мобиле нет плашки, шторки и кнопки «наверх»");
 
   await page.evaluate(() => window.scrollTo(0, 0));
   await new Promise((r) => setTimeout(r, 500));

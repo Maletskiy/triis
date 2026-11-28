@@ -1322,155 +1322,25 @@ a {
 /* Шторка                                                              */
 /* ------------------------------------------------------------------ */
 
-.sheet {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
 
-.sheet__backdrop {
-  position: absolute;
-  inset: 0;
-  padding: 0;
-  border: 0;
-  background: var(--primary-50);
-  backdrop-filter: blur(3px);
-  cursor: pointer;
-  animation: sheetFade 0.2s ease;
-}
 
-.sheet__panel {
-  position: relative;
-  width: 100%;
-  max-width: 560px;
-  max-height: 84vh;
-  display: flex;
-  flex-direction: column;
-  background: var(--background);
-  border-radius: var(--radius-22) var(--radius-22) 0 0;
-  padding: 10px 22px 24px;
-  animation: sheetUp 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
 
-.sheet.is-closing .sheet__panel {
-  animation: sheetDown 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
-}
 
-.sheet.is-closing .sheet__backdrop {
-  animation: sheetFadeOut 0.24s ease forwards;
-}
 
-.sheet__handle {
-  width: 44px;
-  height: 4px;
-  border-radius: var(--radius-full);
-  background: var(--primary-20);
-  margin: 4px auto 14px;
-  flex: none;
-}
 
-.sheet__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
 
-.sheet__title {
-  font-family: var(--font-caps);
-  font-size: var(--caption-size);
-  line-height: var(--caption-line);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--primary-40);
-}
 
-.sheet__close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--surface);
-  color: var(--primary-50);
-  cursor: pointer;
-  transition: background-color 0.16s ease, color 0.16s ease;
-}
 
-.sheet__close:hover {
-  background: var(--primary-10);
-  color: var(--primary);
-}
 
-.sheet__body {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
 
-.sheet-summary {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
 
-.sheet-summary__hero {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
 
-.sheet-summary__label {
-  font-family: var(--font-caps);
-  font-size: var(--caption-size);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--primary-40);
-}
 
-.sheet-summary__value {
-  font-size: var(--title-32-size);
-  line-height: var(--title-32-line);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
 
-.sheet-summary__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-  font-size: var(--body-size);
-  line-height: var(--body-line);
-}
 
-.sheet-summary__list li {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--primary-8);
-}
 
-.sheet-summary__list span {
-  color: var(--primary-50);
-}
 
-.sheet-summary__list b {
-  font-weight: 600;
-}
 
-.sheet-summary__warnings {
-  display: flex;
-  flex-direction: column;
-}
 
 @keyframes sheetUp {
   from {
@@ -1538,99 +1408,18 @@ a {
 }
 
 /* ------------------------------------------------------------------ */
-/* Плавающая плашка                                                    */
-/* ------------------------------------------------------------------ */
 
-.bar-dock {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 0 12px calc(14px + env(safe-area-inset-bottom, 0px));
-  pointer-events: none;
-}
 
-.bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  width: min(672px, calc(100vw - 24px));
-  padding: 10px 10px 10px 26px;
-  pointer-events: auto;
-  border: 1px solid var(--primary-10);
-  border-radius: var(--radius-full);
-  background: var(--background);
-  transform: translateY(calc(100% + 20px));
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 0.24s ease;
-}
 
-.bar.is-visible {
-  transform: translateY(0);
-  opacity: 1;
-  pointer-events: auto;
-}
 
-.bar__value {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
 
-.bar__label {
-  font-family: var(--font-caps);
-  font-size: var(--caption-size);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--primary-40);
-}
-
-.bar__number {
-  font-size: var(--title-20-size);
-  line-height: var(--title-20-line);
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.bar__actions {
-  display: flex;
-  gap: 8px;
-  flex: none;
-}
 
 /* на десктопе вместо «Детали» — «Скачать PDF» */
-.bar__pdf {
-  display: none;
-}
 
 @media (min-width: 1025px) {
-  .bar__pdf {
-    display: inline-flex;
-  }
 
-  .bar__info {
-    display: none;
-  }
 }
 
-.bar__info-icon {
-  display: none;
-  font-style: italic;
-  font-weight: 700;
-  font-size: 17px;
-  line-height: 1;
-}
 
 @media (max-width: 460px) {
   .segmented__item {
@@ -1639,41 +1428,16 @@ a {
     padding: 8px 6px;
   }
 
-  .bar {
-    padding-left: 16px;
-  }
 
-  .bar__info-text {
-    display: none;
-  }
 
   /* на десктопе вместо «Детали» — «Скачать PDF» */
-.bar__pdf {
-  display: none;
-}
 
 @media (min-width: 1025px) {
-  .bar__pdf {
-    display: inline-flex;
-  }
 
-  .bar__info {
-    display: none;
-  }
 }
 
-.bar__info-icon {
-    display: inline;
-  }
 
-  .bar__info {
-    width: 44px;
-    padding: 0;
-  }
 
-  .bar__number {
-    font-size: var(--body-size);
-  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1767,9 +1531,6 @@ a {
     grid-template-columns: 64px minmax(0, 1fr) auto;
   }
 
-  .bar {
-    width: calc(100vw - 20px);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1821,9 +1582,7 @@ a {
   .tabs,
   .inputs,
   .actions,
-  .bar,
   .toast,
-  .sheet,
   .chart,
   .table__actions,
   .footer {
@@ -2181,9 +1940,6 @@ a {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .bar__number {
-    font-size: 14px;
-  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -2667,14 +2423,7 @@ a {
 
 /* на телефоне кнопка «наверх» не нужна: там своя навигация, а место дорого */
 @media (max-width: 560px) {
-  .bar {
-    padding-left: 16px;
-    gap: 8px;
-  }
 
-  .bar__number {
-    font-size: 15px;
-  }
 }
 
 /* строка о последнем обновлении сервиса */

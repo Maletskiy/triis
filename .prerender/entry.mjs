@@ -649,72 +649,6 @@ function LinkIcon() {
     }
   ) });
 }
-function Sheet({
-  open,
-  title,
-  onClose,
-  children
-}) {
-  const [mounted, setMounted] = useState(open);
-  const [closing, setClosing] = useState(false);
-  useEffect(() => {
-    if (open) {
-      setMounted(true);
-      setClosing(false);
-      return;
-    }
-    if (!mounted) return;
-    setClosing(true);
-    const timer = window.setTimeout(() => {
-      setMounted(false);
-      setClosing(false);
-    }, 240);
-    return () => window.clearTimeout(timer);
-  }, [open]);
-  useEffect(() => {
-    if (!mounted) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [mounted, onClose]);
-  if (!mounted) return null;
-  return /* @__PURE__ */ jsxs(
-    "div",
-    {
-      className: "sheet" + (closing ? " is-closing" : ""),
-      role: "dialog",
-      "aria-modal": "true",
-      "aria-label": title,
-      children: [
-        /* @__PURE__ */ jsx("button", { type: "button", className: "sheet__backdrop", "aria-label": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C", onClick: onClose }),
-        /* @__PURE__ */ jsxs("div", { className: "sheet__panel", children: [
-          /* @__PURE__ */ jsx("span", { className: "sheet__handle", "aria-hidden": "true" }),
-          /* @__PURE__ */ jsxs("div", { className: "sheet__head", children: [
-            /* @__PURE__ */ jsx("h3", { className: "sheet__title", children: title }),
-            /* @__PURE__ */ jsx("button", { type: "button", className: "sheet__close", "aria-label": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C", onClick: onClose, children: /* @__PURE__ */ jsx("svg", { width: "0.9em", height: "0.9em", viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx(
-              "path",
-              {
-                d: "M6 6l12 12M18 6L6 18",
-                fill: "none",
-                stroke: "currentColor",
-                strokeWidth: "2.4",
-                strokeLinecap: "round"
-              }
-            ) }) })
-          ] }),
-          /* @__PURE__ */ jsx("div", { className: "sheet__body", children })
-        ] })
-      ]
-    }
-  );
-}
 function PageHead({
   title,
   lede,
@@ -2556,8 +2490,6 @@ function App({ initialTab = "params" } = {}) {
   });
   const [tab, setTab] = useState8(initialTab);
   const [toast, setToast] = useState8(null);
-  const [sheetOpen, setSheetOpen] = useState8(false);
-  const [barVisible, setBarVisible] = useState8(false);
   const toastTimer = useRef5(null);
   const isNarrow = useMediaQuery("(max-width: 1024px)");
   const mobileSummaryRef = useRef5(null);
@@ -2567,7 +2499,6 @@ function App({ initialTab = "params" } = {}) {
   const results = useMemo4(() => compare(state.scenario), [state.scenario]);
   const best = useMemo4(() => bestAccount(results), [results]);
   const active = results[state.account];
-  const warnings = collectWarnings(active, state.scenario);
   useEffect7(() => {
     try {
       sessionStorage.setItem(STATE_KEY, writeState(state).slice(1));
@@ -2577,26 +2508,6 @@ function App({ initialTab = "params" } = {}) {
       window.history.replaceState(null, "", window.location.pathname);
     }
   }, [state]);
-  useEffect7(() => {
-    const query = window.matchMedia("(max-width: 900px)");
-    let observer = null;
-    const watch = () => {
-      observer?.disconnect();
-      const el = query.matches ? mobileSummaryRef.current : desktopSummaryRef.current;
-      if (!el) return;
-      observer = new IntersectionObserver(
-        ([entry]) => setBarVisible(!entry.isIntersecting && entry.boundingClientRect.top < 0),
-        { rootMargin: "0px 0px -4px 0px" }
-      );
-      observer.observe(el);
-    };
-    watch();
-    query.addEventListener("change", watch);
-    return () => {
-      query.removeEventListener("change", watch);
-      observer?.disconnect();
-    };
-  }, []);
   useEffect7(() => {
     return () => {
       if (toastTimer.current) window.clearTimeout(toastTimer.current);
@@ -2621,7 +2532,7 @@ function App({ initialTab = "params" } = {}) {
   }, []);
   const shareUrl = () => window.location.origin + window.location.pathname + writeState(state);
   const updatedLabel = useMemo4(() => {
-    const stamp = /* @__PURE__ */ new Date("2026-11-28T21:56:23.207Z");
+    const stamp = /* @__PURE__ */ new Date("2026-11-28T22:04:03.773Z");
     const date = new Intl.DateTimeFormat("ru-RU", {
       timeZone: "Europe/Moscow",
       day: "numeric",
@@ -2837,76 +2748,6 @@ ${body}`], { type: "text/csv;charset=utf-8" });
         ] })
       ] })
     ] }),
-    /* @__PURE__ */ jsx13("div", { className: "bar-dock", children: /* @__PURE__ */ jsxs12("div", { className: "bar" + (barVisible ? " is-visible" : ""), "aria-hidden": !barVisible, children: [
-      /* @__PURE__ */ jsxs12("div", { className: "bar__value", children: [
-        /* @__PURE__ */ jsx13("span", { className: "bar__label", children: "\u043D\u0430\xA0\u0440\u0443\u043A\u0438" }),
-        /* @__PURE__ */ jsx13("span", { className: "bar__number", children: /* @__PURE__ */ jsx13(RollingNumber, { value: active.net, format: (n) => compactRub(n) }) })
-      ] }),
-      /* @__PURE__ */ jsxs12("div", { className: "bar__actions", children: [
-        /* @__PURE__ */ jsx13(
-          "button",
-          {
-            type: "button",
-            className: "btn btn--ghost bar__pdf",
-            onClick: handlePdf,
-            title: "\u0413\u043E\u0442\u043E\u0432\u044B\u0439 PDF \u0441\xA0\u0440\u0430\u0441\u0447\u0451\u0442\u043E\u043C \u0438\xA0\u0442\u0430\u0431\u043B\u0438\u0446\u0435\u0439 \u043F\u043E\xA0\u0433\u043E\u0434\u0430\u043C",
-            children: "\u0421\u043A\u0430\u0447\u0430\u0442\u044C PDF"
-          }
-        ),
-        /* @__PURE__ */ jsxs12(
-          "button",
-          {
-            type: "button",
-            className: "btn btn--ghost bar__info",
-            onClick: () => setSheetOpen(true),
-            "aria-label": "\u0414\u0435\u0442\u0430\u043B\u0438 \u0440\u0430\u0441\u0447\u0451\u0442\u0430",
-            title: "\u0414\u0435\u0442\u0430\u043B\u0438 \u0440\u0430\u0441\u0447\u0451\u0442\u0430",
-            tabIndex: barVisible ? 0 : -1,
-            children: [
-              /* @__PURE__ */ jsx13("span", { className: "bar__info-icon", "aria-hidden": "true", children: "i" }),
-              /* @__PURE__ */ jsx13("span", { className: "bar__info-text", children: "\u0414\u0435\u0442\u0430\u043B\u0438" })
-            ]
-          }
-        ),
-        /* @__PURE__ */ jsx13(
-          CopyButton,
-          {
-            text: shareUrl(),
-            label: "\u0421\u0441\u044B\u043B\u043A\u0430",
-            copiedLabel: "\u0413\u043E\u0442\u043E\u0432\u043E",
-            onResult: (ok) => {
-              if (!ok) flash("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443");
-            }
-          }
-        )
-      ] })
-    ] }) }),
-    /* @__PURE__ */ jsx13(Sheet, { open: sheetOpen, title: "\u041A\u043E\u0440\u043E\u0442\u043A\u043E \u043E\xA0\u0440\u0430\u0441\u0447\u0451\u0442\u0435", onClose: () => setSheetOpen(false), children: /* @__PURE__ */ jsxs12("div", { className: "sheet-summary", children: [
-      /* @__PURE__ */ jsxs12("div", { className: "sheet-summary__hero", children: [
-        /* @__PURE__ */ jsx13("span", { className: "sheet-summary__label", children: "\u041D\u0430 \u0440\u0443\u043A\u0438" }),
-        /* @__PURE__ */ jsx13("span", { className: "sheet-summary__value", children: /* @__PURE__ */ jsx13(RollingNumber, { value: active.net, format: (n) => rub(n) }) })
-      ] }),
-      /* @__PURE__ */ jsxs12("ul", { className: "sheet-summary__list", children: [
-        /* @__PURE__ */ jsxs12("li", { children: [
-          /* @__PURE__ */ jsx13("span", { children: "\u0412\u044B\u0447\u0435\u0442\u044B \u0437\u0430\xA0\u0441\u0440\u043E\u043A" }),
-          /* @__PURE__ */ jsx13("b", { children: /* @__PURE__ */ jsx13(RollingNumber, { value: active.refunds, format: (n) => rub(n) }) })
-        ] }),
-        /* @__PURE__ */ jsxs12("li", { children: [
-          /* @__PURE__ */ jsx13("span", { children: "\u041A\u0430\u043F\u0438\u0442\u0430\u043B \u043D\u0430\xA0\u0441\u0447\u0451\u0442\u0435" }),
-          /* @__PURE__ */ jsx13("b", { children: /* @__PURE__ */ jsx13(RollingNumber, { value: active.grossCapital, format: (n) => rub(n) }) })
-        ] }),
-        /* @__PURE__ */ jsxs12("li", { children: [
-          /* @__PURE__ */ jsx13("span", { children: "\u041D\u0430\u043B\u043E\u0433 \u043F\u0440\u0438\xA0\u0437\u0430\u043A\u0440\u044B\u0442\u0438\u0438" }),
-          /* @__PURE__ */ jsx13("b", { children: /* @__PURE__ */ jsx13(RollingNumber, { value: active.exitTax, format: (n) => rub(n) }) })
-        ] }),
-        /* @__PURE__ */ jsxs12("li", { children: [
-          /* @__PURE__ */ jsx13("span", { children: "\u0412 \u0446\u0435\u043D\u0430\u0445 \u0441\u0435\u0433\u043E\u0434\u043D\u044F" }),
-          /* @__PURE__ */ jsx13("b", { children: /* @__PURE__ */ jsx13(RollingNumber, { value: active.netReal, format: (n) => rub(n) }) })
-        ] })
-      ] }),
-      warnings.length > 0 && /* @__PURE__ */ jsx13("div", { className: "sheet-summary__warnings", children: warnings.map((warning) => /* @__PURE__ */ jsx13("p", { className: "callout callout--" + warning.tone, children: /* @__PURE__ */ jsx13("span", { className: "callout__text", children: warning.text }) }, warning.text)) }),
-      /* @__PURE__ */ jsx13("button", { type: "button", className: "btn btn--primary btn--wide", onClick: () => setSheetOpen(false), children: "\u041F\u043E\u043D\u044F\u0442\u043D\u043E" })
-    ] }) }),
     toast && /* @__PURE__ */ jsx13("div", { className: "toast" + (toast.visible ? " is-visible" : ""), role: "status", children: toast.text })
   ] });
 }
@@ -3466,7 +3307,7 @@ function Pds({ initialTab = "params" }) {
   }, [toast]);
   const result = useMemo5(() => simulatePds(scenario), [scenario]);
   const updatedLabel = useMemo5(() => {
-    const stamp = /* @__PURE__ */ new Date("2026-11-28T21:56:23.207Z");
+    const stamp = /* @__PURE__ */ new Date("2026-11-28T22:04:03.773Z");
     const date = new Intl.DateTimeFormat("ru-RU", {
       timeZone: "Europe/Moscow",
       day: "numeric",
