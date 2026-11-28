@@ -815,6 +815,11 @@ a {
   gap: 8px;
 }
 
+/* в итоге ПДС кнопки идут после предупреждений — нужен воздух сверху */
+.pds__layout .summary .actions {
+  margin-top: 16px;
+}
+
 .actions .btn {
   width: 100%;
   min-width: 0;

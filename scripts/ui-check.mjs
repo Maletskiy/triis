@@ -1134,6 +1134,16 @@ const metrics = (page) =>
     fail(`на ПДС нет кнопок экспорта: ${JSON.stringify(pdsActions)}`);
   } else ok(`ПДС: кнопки «${pdsActions.join("», «")}»`);
 
+  const pdsActionsGap = await page.evaluate(() => {
+    const actions = document.querySelector(".actions");
+    const previous = actions?.previousElementSibling?.getBoundingClientRect();
+    const box = actions?.getBoundingClientRect();
+    if (!box || !previous) return null;
+    return Math.round(box.top - previous.bottom);
+  });
+  if (pdsActionsGap !== 16) fail(`отступ над кнопками ПДС ${pdsActionsGap}, ожидалось 16`);
+  else ok("ПДС: 16 px над кнопками экспорта");
+
   // ссылка несёт параметры расчёта, а адрес страницы остаётся чистым
   const pdsShare = await page.evaluate(async () => {
     const button = [...document.querySelectorAll(".actions .btn")].find((el) =>
