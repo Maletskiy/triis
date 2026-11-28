@@ -526,7 +526,7 @@ export default function Pds({ initialTab = "params" }: { initialTab?: Tab }) {
                           {yearsWord(scenario.holdingYears)}
                         </span>
                         <a className="pds__cross-link" href={iis3Link}>
-                          Посчитать на ИИС-3 →
+                          Посчитать на ИИС-3 →
                         </a>
                       </div>
                     </div>
